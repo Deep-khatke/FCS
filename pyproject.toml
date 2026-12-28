@@ -31,6 +31,16 @@ dependencies = [
     "pandas>=2.2.0",
     "scikit-learn>=1.4.0",
     "pyyaml>=6.0.0",
+    "python-dateutil>=2.8.2,<3.0.0",
+    "uvicorn>=0.49.0",
+    "fastapi>=0.138.0",
+    "PyJWT>=2.8.0",
+    "psutil>=5.9.0",
+    "flwr>=1.47.0",
+    "lightgbm>=4.0.0",
+    "opacus>=1.4.0",
+    "rfc8785>=0.1.0",
+    "dilithium-py>=1.5.0",
 ]
 
 [project.optional-dependencies]
@@ -44,6 +54,9 @@ dev = [
 aws = [
     "boto3>=1.34.0",
 ]
+cpu-torch = [
+    "torch>=2.6.0",
+]
 
 [project.scripts]
 fcs-data = "fcs_udip.cli:main"
@@ -53,6 +66,14 @@ fcs-hmd = "fcs_ml.hmd.cli:main"
 fcs-fl = "fcs_pfl.cli:main"
 fcs-gov = "fcs_governance.cli:main"
 fcs-pilot = "fcs_pilot.cli:main"
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
 
 [tool.setuptools.packages.find]
 where = [".", "services/dataset_pipeline/src", "services/ml_training/src", "services/api/src", "services/federated-learning/src", "services/governance/src", "services/pilot-management/src"]

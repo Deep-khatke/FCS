@@ -126,6 +126,11 @@ class Settings(BaseModel):
 
         # In non-development, enforce secure restrictions
         if env_upper != "DEVELOPMENT":
+            if self.jwt_secret_key == DEFAULT_DEV_JWT_SECRET:
+                raise ValueError(
+                    "Mandatory Security Setting Missing: Default ephemeral development JWT secret "
+                    "is prohibited outside DEVELOPMENT mode. Set FCS_JWT_SECRET."
+                )
             self.debug_mode = False
             self.allow_demo_credentials = False
             self.allow_demo_endpoints = False
