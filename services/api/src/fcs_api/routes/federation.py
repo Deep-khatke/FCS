@@ -38,6 +38,10 @@ class SimulateDropoutRequest(BaseModel):
 @router.get("/status")
 def get_federation_status() -> Dict[str, Any]:
     """Return high-level FCS-PFL system status, active model, and cohort health."""
+    from fcs_pfl.artifacts.candidate import CandidateModelRegistry
+    from fcs_pfl.checkpoints.manager import CheckpointManager
+    from fcs_pfl.privacy.accountant import PrivacyAccountant
+
     registry = CandidateModelRegistry()
     accountant = PrivacyAccountant()
     checkpoint_mgr = CheckpointManager()
