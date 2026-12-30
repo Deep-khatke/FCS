@@ -38,7 +38,6 @@ from .routes.incidents import router as incidents_router
 from .routes.overview import router as overview_router
 from .routes.pilot import dev_router as pilot_dev_router
 from .routes.pilot import router as pilot_router
-from .routes.response_policy import router as response_policy_router
 
 logger = logging.getLogger("fcs_api")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -126,7 +125,6 @@ app.include_router(overview_router)
 app.include_router(incidents_router)
 app.include_router(actions_router)
 app.include_router(detection_router)
-app.include_router(response_policy_router)
 app.include_router(federation_router)
 app.include_router(governance_router)
 app.include_router(pilot_router)
