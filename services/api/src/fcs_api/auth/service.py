@@ -1,9 +1,12 @@
 """Authentication service: password hashing, verification, rate limiting, and JWT issuance."""
 
+from collections.abc import Generator
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 import hashlib
 import hmac
 import secrets
+import sqlite3
 import time
 from typing import Any
 import uuid
@@ -12,13 +15,40 @@ import jwt
 
 from ..config import settings
 
-# In-memory revocation set (Phase 11 development hardening)
-_revoked_tokens: set[str] = set()
-
-# In-memory authentication failure tracking: identifier -> list of timestamps
-_failed_attempts: dict[str, list[float]] = {}
 MAX_FAILED_ATTEMPTS = 5
 LOCKOUT_WINDOW_SECONDS = 60.0
+_schema_ready = False
+
+
+@contextmanager
+def _auth_db() -> Generator[sqlite3.Connection, None, None]:
+    """Provide a SQLite connection with auth tables initialized."""
+    global _schema_ready
+    from ..database import get_db, init_db
+
+    if not _schema_ready:
+        init_db()
+        _schema_ready = True
+    with get_db() as conn:
+        yield conn
+
+
+def _token_identifier(token: str) -> tuple[str, str | None]:
+    """Resolve a verified token's JTI and expiry, falling back to a token digest."""
+    digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    try:
+        payload = jwt.decode(
+            token,
+            settings.jwt_secret_key,
+            algorithms=[settings.jwt_algorithm],
+            options={"verify_exp": False, "verify_signature": True, "verify_aud": False},
+        )
+    except jwt.PyJWTError:
+        return digest, None
+    jti = payload.get("jti") or digest
+    exp = payload.get("exp")
+    expires_at = datetime.fromtimestamp(exp, UTC).isoformat() if isinstance(exp, (int, float)) else None
+    return str(jti), expires_at
 
 
 def hash_password(password: str, salt: str | None = None) -> str:
@@ -64,39 +94,64 @@ def verify_password(password: str, stored_hash: str) -> bool:
         return False
 
 
+def _prune_login_attempts(conn: sqlite3.Connection, cutoff: float) -> None:
+    """Delete login attempts that have aged out of the lockout window."""
+    conn.execute("DELETE FROM login_attempts WHERE attempted_at < ?", (cutoff,))
+
+
 def record_failed_attempt(identifier: str) -> int:
-    """Record a failed login attempt and return current count in window."""
+    """Record a failed login attempt in SQLite and return current count in window."""
     now = time.time()
-    attempts = _failed_attempts.setdefault(identifier, [])
-    # Filter attempts outside window
-    attempts = [t for t in attempts if now - t < LOCKOUT_WINDOW_SECONDS]
-    attempts.append(now)
-    _failed_attempts[identifier] = attempts
-    return len(attempts)
+    cutoff = now - LOCKOUT_WINDOW_SECONDS
+    with _auth_db() as conn:
+        _prune_login_attempts(conn, cutoff)
+        conn.execute(
+            "INSERT INTO login_attempts (username, attempted_at, success) VALUES (?, ?, 0)",
+            (identifier, now),
+        )
+        row = conn.execute(
+            "SELECT COUNT(*) AS count FROM login_attempts WHERE username = ? AND success = 0",
+            (identifier,),
+        ).fetchone()
+        return int(row["count"])
 
 
 def is_rate_limited(identifier: str) -> bool:
-    """Check if identifier has exceeded maximum failed attempts in window."""
+    """Check SQLite for failed attempts exceeding maximum in the lockout window."""
     now = time.time()
-    attempts = _failed_attempts.get(identifier, [])
-    active = [t for t in attempts if now - t < LOCKOUT_WINDOW_SECONDS]
-    _failed_attempts[identifier] = active
-    return len(active) >= MAX_FAILED_ATTEMPTS
+    cutoff = now - LOCKOUT_WINDOW_SECONDS
+    with _auth_db() as conn:
+        _prune_login_attempts(conn, cutoff)
+        row = conn.execute(
+            "SELECT COUNT(*) AS count FROM login_attempts WHERE username = ? AND success = 0",
+            (identifier,),
+        ).fetchone()
+        return int(row["count"]) >= MAX_FAILED_ATTEMPTS
 
 
 def reset_failed_attempts(identifier: str) -> None:
-    """Reset failed attempts for identifier on successful authentication."""
-    _failed_attempts.pop(identifier, None)
+    """Reset failed attempts for identifier in SQLite on successful authentication."""
+    with _auth_db() as conn:
+        conn.execute("DELETE FROM login_attempts WHERE username = ?", (identifier,))
 
 
 def revoke_token(token: str) -> None:
-    """Revoke an active JWT token."""
-    _revoked_tokens.add(token)
+    """Persist a JWT token revocation in SQLite."""
+    jti, expires_at = _token_identifier(token)
+    with _auth_db() as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO revoked_tokens (jti, expires_at, revoked_at) VALUES (?, ?, ?)",
+            (jti, expires_at, datetime.now(UTC).isoformat()),
+        )
 
 
 def is_token_revoked(token: str) -> bool:
-    """Check if token has been explicitly revoked."""
-    return token in _revoked_tokens
+    """Check SQLite for an explicit JWT revocation, pruning expired entries lazily."""
+    jti, _ = _token_identifier(token)
+    with _auth_db() as conn:
+        conn.execute("DELETE FROM revoked_tokens WHERE expires_at IS NOT NULL AND expires_at < ?", (datetime.now(UTC).isoformat(),))
+        row = conn.execute("SELECT 1 FROM revoked_tokens WHERE jti = ?", (jti,)).fetchone()
+        return row is not None
 
 
 def create_access_token(
