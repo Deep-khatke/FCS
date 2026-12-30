@@ -59,12 +59,14 @@ def test_dev_replay_and_incident_flow():
     auth = client.post("/v1/auth/token", json={"username": "responder_alpha", "password": "FcsDemo2026!"}).json()
     token = auth["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
+    admin_auth = client.post("/v1/auth/token", json={"username": "admin_alpha", "password": "FcsDemo2026!"}).json()
+    admin_headers = {"Authorization": f"Bearer {admin_auth['access_token']}"}
 
     # Trigger suspicious replay
     replay_resp = client.post(
         "/v1/dev/replay/start",
         json={"scenario": "suspicious", "tenant_id": "rural-isp-alpha"},
-        headers=headers,
+        headers=admin_headers,
     )
     assert replay_resp.status_code == 200
     replay_data = replay_resp.json()

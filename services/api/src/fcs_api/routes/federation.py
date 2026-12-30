@@ -12,8 +12,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import numpy as np
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
+
+from ..auth.dependencies import require_role
 
 from fcs_pfl.artifacts.candidate import CandidateModelRegistry
 from fcs_pfl.checkpoints.manager import CheckpointManager
@@ -236,7 +238,10 @@ def federation_health() -> Dict[str, Any]:
 # ==========================================
 
 @dev_router.post("/run")
-def trigger_federation_run(req: RunSimulationRequest) -> Dict[str, Any]:
+def trigger_federation_run(
+    req: RunSimulationRequest,
+    _user: dict[str, Any] = Depends(require_role("TENANT_ADMIN", "PLATFORM_ADMIN")),
+) -> Dict[str, Any]:
     """Development trigger to execute a federated training simulation round."""
     runner = FederationRunner()
     regime = req.partition.replace("-", "_")
@@ -251,7 +256,10 @@ def trigger_federation_run(req: RunSimulationRequest) -> Dict[str, Any]:
 
 
 @dev_router.post("/simulate-dropout")
-def simulate_dropout_test(req: SimulateDropoutRequest) -> Dict[str, Any]:
+def simulate_dropout_test(
+    req: SimulateDropoutRequest,
+    _user: dict[str, Any] = Depends(require_role("TENANT_ADMIN", "PLATFORM_ADMIN")),
+) -> Dict[str, Any]:
     """Test SecAgg+ threshold behavior with dropouts."""
     from fcs_pfl.aggregation.secagg import SecAggConfig, SecAggProtocolSimulator
     sim = SecAggProtocolSimulator(SecAggConfig(num_participants=7, reconstruction_threshold=5))
