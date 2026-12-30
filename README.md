@@ -1,221 +1,274 @@
-# Federated Cyber Shield (FCS) v1.2
-## Autonomous Cybersecurity Intelligence & Threat Mitigation Platform for Rural ISPs
+# Federated Cyber Shield (FCS)
 
-[![Zero-Cost Compliant](https://img.shields.io/badge/Budget-%E2%82%B90%20%2F%20%240-brightgreen.svg)](#zero-cost-policy)
-[![Tests Passing](https://img.shields.io/badge/Tests-360%2F360%20Passed-success.svg)](#automated-testing)
-[![Phase 11 Complete](https://img.shields.io/badge/Release%20Candidate-v1.2.0--rc1%20(Phase%2011)-blue.svg)](PHASE11_COMPLETION_REPORT.md)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](#development-setup)
-[![React 18](https://img.shields.io/badge/React-18%20%7C%20TypeScript%20%7C%20Vite-61dafb.svg)](#security-operations-dashboard)
-[![Gate G13](https://img.shields.io/badge/Gate%20G13%20(AUTO_LIVE)-BLOCKED-red.svg)](#safety-invariants)
-[![License](https://img.shields.io/badge/License-Apache%202.0-lightgrey.svg)](LICENSE)
+**A development-stage cybersecurity platform exploring telemetry analysis, threat detection, federated learning, privacy and response workflows for rural ISPs.**
 
-Federated Cyber Shield (FCS) is a cloud-oriented, privacy-preserving cybersecurity intelligence and threat-mitigation platform designed specifically for rural Internet Service Providers (ISPs).
+FCS is a college group project. It combines a Python backend, dataset and ML pipelines, federated-learning components, governance tooling and a React dashboard.
+
+The repository contains working local components, experimental implementations and software simulations. It is **not a production-ready ISP security platform**.
 
 ---
 
-## Complete Phase 1–11 Capability Matrix
+## Project status
 
-| Phase | Subsystem | Status | Key Capabilities |
-| :--- | :--- | :---: | :--- |
-| **Phase 1** | Cloud Foundation & Telemetry Ingestion | **VERIFIED** | IPFIX/NetFlow v9 parsing, subscriber IP anonymization, sequence tracking, multi-tenant isolation for 7 ISPs. |
-| **Phase 2** | Unified Dataset Intelligence (FCS-UDIP) | **VERIFIED** | NF-UNSW-NB15 / NF-BoT-IoT integration, deterministic partitioning, feature contract validation. |
-| **Phase 3** | Machine Learning Training & Evaluation | **VERIFIED** | Candidate model registry, `lightgbm_deployable_subset` selection (0.953 PR-AUC). |
-| **Phase 4** | Threat Detection & SOC Dashboard | **VERIFIED** | 30s feature windows, sub-millisecond CPU ML inference, rules FCS-R101..104, React SOC UI, human-in-the-loop firewall simulation. |
-| **Phase 5** | Hierarchical Model Dispatcher (HMD) | **VERIFIED** | Sub-25ms inference, specialist routing (DDoS, Scan, Anomaly), fallback cascade. |
-| **Phase 6** | Differential Privacy & Federated Learning | **VERIFIED** | SecAgg+ masked vector exchange, Opacus DP-SGD, Rényi/PRV cumulative accounting. |
-| **Phase 7** | Post-Quantum Cryptography & Governance | **VERIFIED** | Dual ECDSA P-256 + NIST ML-DSA-65 signatures, Hyperledger Fabric immutable commitments. |
-| **Phase 8** | System Hardening & Performance | **VERIFIED** | System contract matrix, failure injection matrix, SLO performance verification. |
-| **Phase 9** | Real ISP Pilot Operations | **VERIFIED** | 7-day shadow evaluation protocol, multi-tenant incident escalation, operator runbooks. |
-| **Phase 10** | Automatic Response Safety Handoff | **GATED** | Automated mitigation qualification specification; Gate G13 strictly held in BLOCKED state. |
-| **Phase 11** | **Production Hardening & DevSecOps** | **VERIFIED (DEV RC)** | **Zero-cost audit, CycloneDX/SPDX SBOMs, atomic DR, dual-signed release manifest, 8 CI/CD workflows.** |
+FCS is currently focused on maintaining a clean, understandable local development baseline.
+
+| Area | Current implementation | Important limitation |
+|---|---|---|
+| Telemetry | IPFIX/NetFlow parsing and feature processing | Local development and test coverage do not establish live ISP deployment readiness. |
+| Threat detection | Rule-based and ML detection components | Model performance claims require reproducible evaluation on representative data. |
+| Dataset pipeline | Dataset processing, validation and partitioning | Dataset availability, licensing and reproducibility must be checked per dataset. |
+| Federated learning | Flower-based federated-learning components | Local experiments are not proof of a deployed multi-ISP federation. |
+| Secure aggregation | `secagg.py` arithmetic modular quantization and averaging simulator | Does not implement cryptographic SecAgg+ masking or key agreement. |
+| Differential privacy | Opacus-based DP training/accounting components | Privacy guarantees depend on configuration, accounting and secure execution settings. |
+| Governance | Signature and release-management components | Local development uses ephemeral development keys and `ledger_mock.py`, not a live Hyperledger Fabric network. |
+| Response | RBAC-controlled response workflow and firewall simulator | `firewall/simulator.py` is software-only. No real firewall or router is modified. |
+| Automatic response | Safety gate and configuration controls | `auto_response_enabled=False`; live autonomous response is disabled. |
+| Dashboard | React, TypeScript and Vite application | The dashboard is undergoing cleanup and is not part of the stable baseline yet. |
+
+**Implementation labels matter:** a simulator, mock, test fixture or development-only component should not be interpreted as a production integration.
 
 ---
 
-## Production Hardening Architecture
+## Architecture
 
 ```mermaid
 flowchart TD
     subgraph DataPlane["1. DATA PLANE"]
-        IPFIX[IPFIX / NetFlow v9 Exporters] --> Ingestion[Zero-Allocation Ingestion & Validator]
-        Ingestion --> FeatureWindow[Feature Window Aggregator (43 Canonical Features)]
-        FeatureWindow --> EventBus[Durable In-Memory / SQLite Event Queue]
+        IPFIX["IPFIX / NetFlow v9 Exporters"] --> Ingestion["Telemetry Ingestion and Validation"]
+        Ingestion --> FeatureWindow["Feature Window Aggregator (43 Canonical Features)"]
+        FeatureWindow --> EventBus["In-Memory / SQLite Event Queue"]
     end
 
     subgraph DetectionPlane["2. DETECTION PLANE"]
-        EventBus --> Router[Hierarchical Model Dispatcher]
-        Router --> Rules[Deterministic Rules Engine (FCS-R101..104)]
-        Router --> HMD[Hierarchical LightGBM Ensemble]
-        Router --> Anomaly[Isolation Forest Anomaly Specialist]
-        Rules & HMD & Anomaly --> Fusion[Evidence Fusion & Threat Scorer]
-        Fusion --> Degrade[Safe Fallback Engine (RULES_ONLY on Corruption)]
+        EventBus --> Router["Model Dispatcher"]
+        Router --> Rules["Deterministic Rules Engine (FCS-R101–R104)"]
+        Router --> HMD["Hierarchical ML Models"]
+        Router --> Anomaly["Isolation Forest Anomaly Model"]
+        Rules --> Fusion["Evidence Fusion and Threat Scoring"]
+        HMD --> Fusion
+        Anomaly --> Fusion
+        Fusion --> Degrade["Rules-Only Fallback"]
     end
 
     subgraph LearningPlane["3. LEARNING PLANE"]
-        FederationMgr[Flower 7-Client Cohort Manager] --> SecAgg[SecAgg+ Masked Vector Exchange]
-        SecAgg --> DPAccountant[Opacus DP-SGD (PRV Accounting)]
-        DPAccountant --> LocalTrainer[Local Gradient Computer]
+        FederationMgr["Flower Client / Cohort Management"] --> SecAgg["Arithmetic Modular-Averaging Simulator"]
+        SecAgg --> DPAccountant["Opacus DP Training and Accounting"]
+        DPAccountant --> LocalTrainer["Local Model Training"]
     end
 
     subgraph GovernancePlane["4. GOVERNANCE PLANE"]
-        ConsortiumRegistry[Model Candidate Registry] --> DualSigner[Dual ECDSA P-256 + ML-DSA-65 Signer]
-        DualSigner --> CanonicalManifest[RFC 8785 Canonical JSON Manifests]
+        Registry["Model Candidate Registry"] --> Signer["ECDSA and ML-DSA Signing Components"]
+        Signer --> Manifest["Canonical Release Manifests"]
+        Manifest --> Ledger["SQLite Mock Ledger (Local Development)"]
     end
 
     subgraph ResponsePlane["5. RESPONSE PLANE"]
-        Degrade --> IncidentLedger[Multi-Tenant Incident Ledger]
-        IncidentLedger --> ApprovalEngine[Manual Response Gate (RBAC: Security Admin)]
-        ApprovalEngine --> FirewallSim[Firewall Simulator (Allowlist & Duration Bounds)]
-        ApprovalEngine -.-> BlockedGate["[BLOCKED] Gate G13 (AUTO_LIVE)"]
+        Degrade --> IncidentLedger["Incident Ledger"]
+        IncidentLedger --> Approval["Manual Approval and RBAC"]
+        Approval --> FirewallSim["Software Firewall Simulator"]
+        Approval -.-> BlockedGate["G13: Live Automatic Response Disabled"]
     end
 
     subgraph OperationsPlane["6. OPERATIONS PLANE"]
-        Prometheus[Prometheus Metrics (/metrics)]
-        HealthEndpoint[Health & Profile Check (/health)]
-        BackupMgr[SQLite Atomic Online Backup Manager]
-        RestoreValidator[Sandboxed Restore & Privacy Invariant Validator]
+        Metrics["Prometheus Metrics"]
+        Health["Health Endpoints"]
+        Backup["SQLite Backup and Restore"]
     end
 ```
 
+### Important implementation boundaries
+
+- **Secure aggregation:** `services/federated-learning/src/fcs_pfl/aggregation/secagg.py` performs arithmetic simulation involving quantization, modular summation and averaging. It does not implement cryptographic masking, pairwise key agreement or secret sharing.
+- **Firewall response:** `services/api/src/fcs_api/firewall/simulator.py` writes simulated firewall rules to the local database. It does not communicate with physical network devices.
+- **Automatic response:** `auto_response_enabled=False`. Gate G13 remains blocked.
+- **Governance ledger:** the local `ledger_mock.py` implementation uses SQLite and simulates ledger behaviour. It is not a deployed Hyperledger Fabric consortium.
+- **Development cryptography:** local development uses ephemeral development keys. This is not a production key-management deployment.
+
 ---
 
-## Free Development Setup
+## Repository structure
 
-FCS requires **zero paid services, cloud subscriptions, or commercial APIs**.
+```text
+FCS/
+├── adapters/             # Telemetry and integration adapters
+├── apps/
+│   └── security-dashboard/
+├── configs/              # Environment and subsystem configuration
+├── docs/                 # Project documentation
+├── infrastructure/       # Infrastructure definitions
+├── packages/             # Shared contracts and utilities
+├── scripts/              # Project scripts
+├── services/
+│   ├── api/
+│   ├── dataset_pipeline/
+│   ├── federated-learning/
+│   ├── governance/
+│   ├── ml_training/
+│   ├── pilot-management/
+│   └── telemetry_validation/
+├── tests/                # Unit, integration and security tests
+├── tools/                # CLI and development utilities
+├── pyproject.toml
+└── README.md
+```
 
-### Prerequisites
-- Python 3.11, 3.12, or 3.13
-- Node.js 18+ or 20+ and npm
-- OpenTofu v1.6+ (or read-only Terraform)
-- Git 2.30+
+---
 
-### Setup Instructions
+## Requirements
+
+- Git
+- Python 3.11 or newer
+- [uv](https://docs.astral.sh/uv/)
+- Node.js and npm (only if running the dashboard separately)
+
+The project uses `pyproject.toml` to manage its Python workspace and dependencies.
+
+---
+
+## Getting started
+
+### 1. Clone the repository
+
 ```bash
-# 1. Clone repository
-git clone https://github.com/Deep-khatke/industry-2-.git
-cd "industry 2"
+git clone https://github.com/Deep-khatke/FCS.git
+cd FCS
+```
 
-# 2. Install workspace dependencies
-pip install -e packages/contracts
-pip install -e services/telemetry_validation
-pip install -e services/dataset_pipeline
-pip install -e services/ml_training
-pip install -e services/api
-pip install -e services/federated-learning
-pip install -e services/governance
-pip install -e services/pilot-management
-pip install -e . --no-deps
+### 2. Install Python dependencies
 
-# 3. Build React Security Dashboard
+```bash
+uv sync --extra cpu-torch
+```
+
+For development and testing tools, also install the development extra:
+
+```bash
+uv sync --extra cpu-torch --extra dev
+```
+
+### 3. Seed the development database
+
+```bash
+uv run python -m tools.fcs_cli demo seed
+```
+
+This initializes the local demonstration environment.
+
+### 4. Start the API
+
+```bash
+uv run python -u -m tools.fcs_cli api start --port 8000
+```
+
+The API is available at:
+
+```text
+http://127.0.0.1:8000
+```
+
+### 5. Development login
+
+The local development seed provides this demonstration account:
+
+```text
+Username: admin_alpha
+Password: FcsDemo2026!
+```
+
+These are **development-only demonstration credentials**. Do not reuse them in a deployed environment.
+
+Development endpoints under `/v1/dev/` are disabled outside the development profile. Administrative operations such as replay start, reset and telemetry ingestion require a tenant-admin or platform-admin role. The replay status endpoint requires authentication but does not itself require an admin role.
+
+### 6. Security dashboard
+
+The React dashboard is currently being cleaned up and is not part of the stable baseline.
+
+To run it separately:
+
+```bash
 cd apps/security-dashboard
 npm install
-npm run build
-cd ../..
+npm run dev
 ```
+
+The Vite development server normally runs at:
+
+```text
+http://localhost:5173
+```
+
+Dashboard work is continuing after the New Year cleanup deadline.
 
 ---
 
-### Quick Start (Windows 1-Click Launcher)
+## Verification
 
-Double-click `start.bat` (or `run.bat`) in the project root, or execute:
-
-```cmd
-start.bat
-```
-
-This automatically:
-1. Validates Python & Node.js prerequisites.
-2. Initializes SQLite database and seeds 7 ISP demonstration tenants and accounts.
-3. Spawns the **FastAPI Backend Server** on `http://127.0.0.1:8000`.
-4. Spawns the **React SOC Dashboard** on `http://127.0.0.1:5173`.
-5. Launches your default web browser to the dashboard.
-
-To stop both services cleanly at any time, run:
-
-```cmd
-stop.bat
-```
-
----
-
-## Manual Workspace Setup & Verification
-
-> [!NOTE]
-> Demonstration accounts and endpoints are strictly scoped to the `DEVELOPMENT` environment profile and are automatically rejected in staging and production reference modes.
+Run the Python test suite:
 
 ```bash
-# Seed development database with 7 ISP tenants and demo accounts (DEV ONLY)
-fcs demo seed
-
-# Start the unified backend server (FastAPI API + static React SOC UI)
-fcs api start --port 8000
-
-# Open browser at http://127.0.0.1:8000/
-# Login with: responder_alpha / FcsDemo2026! (Development Profile Only)
-
-# Trigger synthetic telemetry replay scenarios
-fcs demo replay --scenario normal --tenant rural-isp-alpha       # Benign traffic (0 false alarms)
-fcs demo replay --scenario suspicious --tenant rural-isp-alpha   # Volumetric DDoS flood (CRITICAL alert)
-fcs demo replay --scenario scanning --tenant rural-isp-alpha     # SYN port sweep (MEDIUM alert)
-
-# Reset demo database
-fcs demo reset
+uv run --no-sync pytest -q
 ```
 
----
-
-## Unified Verification & Release Gates (Phase 11)
+Run the zero-cost audit scanner:
 
 ```bash
-# Run full monorepo regression suite (360 tests)
-python -m pytest tests/ -v
-
-# Run unified Phase 11 release verification and gate evaluation
-python scripts/verify_phase11.py
-
-# Run static zero-cost security scanner
-python tools/zero-cost-audit/scanner.py
+uv run python tools/zero-cost-audit/scanner.py
 ```
 
-### Release Gates Summary (G01 – G15)
-- **G01 — Tenant Boundaries:** **PASS_DEVELOPMENT** (7-ISP isolation, RBAC, IDOR prevention).
-- **G02 — Ingestion:** **PASS_DEVELOPMENT** (IPFIX normalization, timestamp checks).
-- **G03 — Durable Delivery:** **PASS_DEVELOPMENT** (SQLite WAL persistence, zero loss).
-- **G04 — Learning Privacy:** **PASS_DEVELOPMENT** (SecAgg+ masked aggregation across 7 clients).
-- **G05 — Differential Privacy:** **PASS_DEVELOPMENT** (Opacus DP-SGD, non-resettable spend).
-- **G06 — Model Safety:** **PASS_DEVELOPMENT** (LightGBM candidate parity, CPU execution).
-- **G07 — Detection Utility:** **PASS_DEVELOPMENT** (FCS-R101..104, zero false alarms on normal traffic).
-- **G08 — Manual Response:** **PASS_DEVELOPMENT** (Human approval, protected targets, TTL bounds).
-- **G09 — Reliability & Recovery:** **PASS_DEVELOPMENT** (Sub-second RTO: 0.032s, rules fallback).
-- **G10 — Ledger Governance:** **PASS_DEVELOPMENT** (Dual ECDSA P-256 + ML-DSA-65 release signatures).
-- **G11 — Supply Chain Security:** **PASS_DEVELOPMENT** (CycloneDX 1.5 & SPDX 2.3 SBOMs).
-- **G12 — Post-Quantum Isolation:** **PASS_DEVELOPMENT** (ML-DSA-65 restricted to governance layer).
-- **G13 — Autonomous Response:** **BLOCKED** (Direct physical router mitigation disabled).
-- **G14 — Dataset Lineage:** **PASS_DEVELOPMENT** (Provenance tracking, leakage prevention).
-- **G15 — Hierarchical ML Latency:** **PASS_DEVELOPMENT** (HMD p50 latency < 12ms).
+Test results should be reported with the exact command, environment and output used to obtain them.
+
+A passing local test suite does not establish production readiness, real-world security guarantees, live ISP compatibility or physical router qualification.
 
 ---
 
-## Documentation Index
+## CI workflows
 
-- [Phase 11 Completion Report](PHASE11_COMPLETION_REPORT.md)
-- [Final System Verification Report](FINAL_SYSTEM_VERIFICATION_REPORT.md)
-- [Final Production Readiness Assessment](FINAL_PRODUCTION_READINESS_ASSESSMENT.md)
-- [Production Hardening Architecture](docs/production/architecture.md)
-- [Deployment Reference](docs/production/deployment-reference.md)
-- [Production Blockers & Hardware Qualification](docs/production/production-blockers.md)
-- [Final Security Threat Model](docs/security/final-threat-model.md)
-- [Vulnerability & Dependency Audit](docs/security/vulnerability-audit.md)
-- [Multi-Tenant Isolation Guarantees](docs/security/tenant-isolation.md)
-- [Model Artifact Security](docs/security/model-artifact-security.md)
-- [Defensive Response Safety](docs/security/response-safety.md)
-- [DevSecOps CI/CD Architecture](docs/devsecops/ci-cd-architecture.md)
-- [Software Bill of Materials (SBOM)](docs/devsecops/sbom.md)
-- [Service Level Objectives (SLOs)](docs/reliability/service-objectives.md)
-- [Disaster Recovery Plan](docs/reliability/disaster-recovery-plan.md)
-- [Operator Runbook](docs/operations/operator-runbook.md)
-- [Master Emergency Disable Protocol](docs/operations/emergency-disable.md)
+The repository currently uses four GitHub Actions workflows:
+
+| Workflow | Purpose |
+|---|---|
+| `ci.yml` | Core code quality and automated tests |
+| `security.yml` | Security and tenant-isolation checks |
+| `iac.yml` | OpenTofu infrastructure validation |
+| `phase8-contract-validation.yml` | Cross-component contract validation |
+
+Workflow success is evidence about the checks actually executed. It is not a blanket security certification.
+
+---
+
+## Safety and known limitations
+
+- Live autonomous router/firewall mitigation is disabled.
+- Firewall actions are simulated in software.
+- Secure aggregation is currently represented by an arithmetic simulator, not a cryptographic SecAgg+ implementation.
+- The local governance ledger is a SQLite-backed mock, not a live Fabric network.
+- Development credentials and ephemeral development keys must not be used as production credentials or keys.
+- Real ISP deployment, physical router qualification, production key custody and independent security assessment remain outside the verified local development baseline.
+
+---
+
+## Documentation
+
+Additional documentation is maintained under [`docs/`](docs/).
+
+Useful starting points:
+
+- [Production architecture](docs/production/architecture.md)
+- [Deployment reference](docs/production/deployment-reference.md)
+- [Production blockers](docs/production/production-blockers.md)
+- [Security threat model](docs/security/final-threat-model.md)
+- [Operator runbook](docs/operations/operator-runbook.md)
+
+Historical phase reports and assessments should be treated as archived project records, not as proof of current implementation status.
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch workflow, cleanup rules, testing expectations and pre-merge demonstrations.
 
 ---
 
 ## License
-Apache License 2.0. Copyright (c) 2026 Federated Cyber Shield Architecture Team.
+
+Apache License 2.0. See [LICENSE](LICENSE).
