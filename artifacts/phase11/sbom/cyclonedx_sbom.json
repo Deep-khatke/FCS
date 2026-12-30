@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:95dc6f68-364c-4835-9b08-398656fe3754",
+  "serialNumber": "urn:uuid:5a5db595-d1a5-47a3-b203-54f17b479d4a",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-03T05:49:09.673536+00:00",
+    "timestamp": "2026-12-30T17:26:21.621880+00:00",
     "tools": [
       {
         "vendor": "Federated Cyber Shield Architecture Team",
@@ -21,7 +21,7 @@
       "properties": [
         {
           "name": "git:revision",
-          "value": "1226034705cd"
+          "value": "d19da0fd5404"
         },
         {
           "name": "fcs:budget_cap",
@@ -43,7 +43,7 @@
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "MIT"
           }
         }
       ],
@@ -62,7 +62,7 @@
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "BSD-3-Clause"
           }
         }
       ],
@@ -76,12 +76,12 @@
     {
       "type": "library",
       "name": "pydantic",
-      "version": "2.12.5",
-      "purl": "pkg:pypi/pydantic@2.12.5",
+      "version": "2.14.4",
+      "purl": "pkg:pypi/pydantic@2.14.4",
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "MIT"
           }
         }
       ],
@@ -100,7 +100,7 @@
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "Apache-2.0 OR BSD-3-Clause"
           }
         }
       ],
@@ -114,8 +114,8 @@
     {
       "type": "library",
       "name": "pyjwt",
-      "version": "2.10.1",
-      "purl": "pkg:pypi/pyjwt@2.10.1",
+      "version": "2.15.1",
+      "purl": "pkg:pypi/pyjwt@2.15.1",
       "licenses": [
         {
           "license": {
@@ -133,12 +133,12 @@
     {
       "type": "library",
       "name": "duckdb",
-      "version": "2.0.0",
-      "purl": "pkg:pypi/duckdb@2.0.0",
+      "version": "2.0.1",
+      "purl": "pkg:pypi/duckdb@2.0.1",
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "NOASSERTION"
           }
         }
       ],
@@ -152,8 +152,8 @@
     {
       "type": "library",
       "name": "polars",
-      "version": "1.44.2",
-      "purl": "pkg:pypi/polars@1.44.2",
+      "version": "2.2.0",
+      "purl": "pkg:pypi/polars@2.2.0",
       "licenses": [
         {
           "license": {
@@ -171,8 +171,8 @@
     {
       "type": "library",
       "name": "pyarrow",
-      "version": "25.0.1",
-      "purl": "pkg:pypi/pyarrow@25.0.1",
+      "version": "27.0.0",
+      "purl": "pkg:pypi/pyarrow@27.0.0",
       "licenses": [
         {
           "license": {
@@ -190,12 +190,12 @@
     {
       "type": "library",
       "name": "numpy",
-      "version": "2.5.3",
-      "purl": "pkg:pypi/numpy@2.5.3",
+      "version": "2.5.5",
+      "purl": "pkg:pypi/numpy@2.5.5",
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
           }
         }
       ],
@@ -209,12 +209,12 @@
     {
       "type": "library",
       "name": "pandas",
-      "version": "3.0.6",
-      "purl": "pkg:pypi/pandas@3.0.6",
+      "version": "3.1.2",
+      "purl": "pkg:pypi/pandas@3.1.2",
       "licenses": [
         {
           "license": {
-            "name": "BSD 3-Clause License\n\n Copyright (c) 2008-2011, AQR Capital Management, LLC, Lambda Foundry, Inc. and PyData Development Team\n All rights reserved.\n\n Copyright (c) 2011-2026, Open source contributors.\n\n Redistribution and use in source and binary forms, with or without\n modification, are permitted provided that the following conditions are met:\n\n * Redistributions of source code must retain the above copyright notice, this\n   list of conditions and the following disclaimer.\n\n * Redistributions in binary form must reproduce the above copyright notice,\n   this list of conditions and the following disclaimer in the documentation\n   and/or other materials provided with the distribution.\n\n * Neither the name of the copyright holder nor the names of its\n   contributors may be used to endorse or promote products derived from\n   this software without specific prior written permission.\n\n THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\n AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\n IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\n DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\n FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\n DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\n SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\n CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\n OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\n OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n"
+            "name": "BSD-3-Clause"
           }
         }
       ],
@@ -228,12 +228,12 @@
     {
       "type": "library",
       "name": "scikit-learn",
-      "version": "1.9.1",
-      "purl": "pkg:pypi/scikit-learn@1.9.1",
+      "version": "1.10.0",
+      "purl": "pkg:pypi/scikit-learn@1.10.0",
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "BSD-3-Clause"
           }
         }
       ],
@@ -252,7 +252,7 @@
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "MIT"
           }
         }
       ],
@@ -266,12 +266,12 @@
     {
       "type": "library",
       "name": "torch",
-      "version": "2.14.0+cu126",
-      "purl": "pkg:pypi/torch@2.14.0+cu126",
+      "version": "2.16.0+cpu",
+      "purl": "pkg:pypi/torch@2.16.0+cpu",
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib"
           }
         }
       ],
@@ -285,8 +285,8 @@
     {
       "type": "library",
       "name": "flwr",
-      "version": "1.42.0",
-      "purl": "pkg:pypi/flwr@1.42.0",
+      "version": "1.47.0",
+      "purl": "pkg:pypi/flwr@1.47.0",
       "licenses": [
         {
           "license": {
@@ -323,8 +323,8 @@
     {
       "type": "library",
       "name": "pyyaml",
-      "version": "6.0.3",
-      "purl": "pkg:pypi/pyyaml@6.0.3",
+      "version": "6.0.5",
+      "purl": "pkg:pypi/pyyaml@6.0.5",
       "licenses": [
         {
           "license": {
@@ -347,7 +347,7 @@
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "NOASSERTION"
           }
         }
       ],
@@ -361,12 +361,12 @@
     {
       "type": "library",
       "name": "mldsa",
-      "version": "1.0.1",
-      "purl": "pkg:pypi/mldsa@1.0.1",
+      "version": "UNKNOWN",
+      "purl": "pkg:pypi/mldsa@UNKNOWN",
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "NOASSERTION"
           }
         }
       ],
@@ -385,7 +385,7 @@
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "MIT"
           }
         }
       ],
@@ -423,7 +423,7 @@
       "licenses": [
         {
           "license": {
-            "name": "MIT"
+            "name": "ISC"
           }
         }
       ],
@@ -475,8 +475,8 @@
     {
       "type": "library",
       "name": "tailwind-merge",
-      "version": "2.5.4",
-      "purl": "pkg:npm/tailwind-merge@2.5.4",
+      "version": "2.6.1",
+      "purl": "pkg:npm/tailwind-merge@2.6.1",
       "licenses": [
         {
           "license": {
@@ -494,12 +494,12 @@
     {
       "type": "library",
       "name": "fcs-governance-chaincode",
-      "version": "1.2.0",
-      "purl": "pkg:golang/fcs-governance-chaincode@1.2.0",
+      "version": "1.22",
+      "purl": "pkg:golang/fcs-governance-chaincode@go1.22",
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "NOASSERTION"
           }
         }
       ],

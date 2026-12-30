@@ -60,12 +60,12 @@ def collect_python_dependencies() -> list[dict[str, Any]]:
             ver = importlib.metadata.version(pkg)
             try:
                 meta = importlib.metadata.metadata(pkg)
-                license_str = meta.get("License", "Apache-2.0")
+                license_str = meta.get("License-Expression") or meta.get("License") or "NOASSERTION"
             except Exception:
-                license_str = "Apache-2.0"
+                license_str = "NOASSERTION"
         except importlib.metadata.PackageNotFoundError:
-            ver = "locked"
-            license_str = "Apache-2.0"
+            ver = "UNKNOWN"
+            license_str = "NOASSERTION"
 
         components.append(
             {
@@ -83,13 +83,24 @@ def collect_python_dependencies() -> list[dict[str, Any]]:
 
 def collect_frontend_dependencies() -> list[dict[str, Any]]:
     pkg_json_path = ROOT_DIR / "apps" / "security-dashboard" / "package.json"
+    lock_path = ROOT_DIR / "apps" / "security-dashboard" / "package-lock.json"
+    lock_packages: dict[str, Any] = {}
+    if lock_path.exists():
+        try:
+            lock_data = json.loads(lock_path.read_text(encoding="utf-8"))
+            lock_packages = lock_data.get("packages", {})
+        except Exception:
+            lock_packages = {}
+
     components: list[dict[str, Any]] = []
     if pkg_json_path.exists():
         try:
             data = json.loads(pkg_json_path.read_text(encoding="utf-8"))
             deps = data.get("dependencies", {})
             for name, ver in deps.items():
-                clean_ver = ver.lstrip("^~")
+                locked = lock_packages.get(f"node_modules/{name}", {})
+                clean_ver = locked.get("version") or ver.lstrip("^~")
+                license_str = locked.get("license") or "NOASSERTION"
                 components.append(
                     {
                         "type": "library",
@@ -97,7 +108,7 @@ def collect_frontend_dependencies() -> list[dict[str, Any]]:
                         "version": clean_ver,
                         "purl": f"pkg:npm/{name}@{clean_ver}",
                         "ecosystem": "npm",
-                        "license": "MIT",
+                        "license": license_str,
                         "scope": "required",
                     }
                 )
@@ -107,14 +118,29 @@ def collect_frontend_dependencies() -> list[dict[str, Any]]:
 
 
 def collect_go_dependencies() -> list[dict[str, Any]]:
+    go_mod_path = ROOT_DIR / "services" / "chaincode" / "governance" / "go.mod"
+    if not go_mod_path.exists():
+        return []
+
+    module_path = None
+    go_version = None
+    for line in go_mod_path.read_text(encoding="utf-8").splitlines():
+        parts = line.strip().split()
+        if len(parts) >= 2 and parts[0] == "module":
+            module_path = parts[1]
+        elif len(parts) >= 2 and parts[0] == "go":
+            go_version = parts[1]
+    if not module_path or not go_version:
+        return []
+
     return [
         {
             "type": "library",
-            "name": "fcs-governance-chaincode",
-            "version": "1.2.0",
-            "purl": "pkg:golang/fcs-governance-chaincode@1.2.0",
+            "name": module_path,
+            "version": go_version,
+            "purl": f"pkg:golang/{module_path}@go{go_version}",
             "ecosystem": "Go",
-            "license": "Apache-2.0",
+            "license": "NOASSERTION",
             "scope": "required",
         }
     ]
@@ -170,7 +196,7 @@ def build_spdx_sbom(components: list[dict[str, Any]], revision: str) -> dict[str
         "dataLicense": "CC0-1.0",
         "SPDXID": "SPDXRef-DOCUMENT",
         "name": "Federated Cyber Shield SBOM",
-        "documentNamespace": f"https://github.com/Deep-khatke/industry-2-/spdx/{uuid.uuid4()}",
+        "documentNamespace": f"https://github.com/Deep-khatke/FCS/spdx/{uuid.uuid4()}",
         "creationInfo": {
             "created": timestamp,
             "creators": [

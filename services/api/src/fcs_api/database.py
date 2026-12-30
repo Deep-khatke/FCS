@@ -278,6 +278,21 @@ CREATE TABLE IF NOT EXISTS model_scores (
     FOREIGN KEY(tenant_id) REFERENCES tenants(tenant_id)
 );
 
+-- 17. Revoked JWT Tokens Table
+CREATE TABLE IF NOT EXISTS revoked_tokens (
+    jti TEXT PRIMARY KEY,
+    expires_at TEXT,
+    revoked_at TEXT NOT NULL
+);
+
+-- 18. Login Attempts Table
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL,
+    attempted_at REAL NOT NULL,
+    success INTEGER NOT NULL
+);
+
 -- Indexes for Fast Tenant Queries & Time Range Filtering
 CREATE INDEX IF NOT EXISTS idx_flow_tenant_time ON flow_events(tenant_id, event_time);
 CREATE INDEX IF NOT EXISTS idx_incidents_tenant_status ON incidents(tenant_id, status);
@@ -286,6 +301,7 @@ CREATE INDEX IF NOT EXISTS idx_action_tenant ON action_journal(tenant_id, status
 CREATE INDEX IF NOT EXISTS idx_fw_active ON simulated_firewall_rules(tenant_id, status, expires_at);
 CREATE INDEX IF NOT EXISTS idx_routing_tenant ON routing_decisions(tenant_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_model_scores_window ON model_scores(tenant_id, window_id);
+CREATE INDEX IF NOT EXISTS idx_login_attempts_user_time ON login_attempts(username, attempted_at);
 """
 
 _local = threading.local()
@@ -445,6 +461,8 @@ def reset_db(db_path: str | Path | None = None) -> None:
         "users",
         "tenants",
         "service_health",
+        "revoked_tokens",
+        "login_attempts",
     ]
     with get_db(target_path) as conn:
         for t in tables:
