@@ -24,7 +24,7 @@ class Settings(BaseModel):
 
     project_name: str = "Federated Cyber Shield"
     version: str = "1.2.0"
-    environment: str = os.getenv("FCS_ENV", "development").upper()
+    environment: str = (os.getenv("FCS_ENV") or os.getenv("FCS_ENVIRONMENT") or "DEVELOPMENT").upper()
     db_path: str = os.getenv("FCS_DB_PATH", "data/fcs_phase4.db")
     backup_dir: str = os.getenv("FCS_BACKUP_DIR", "data/backups")
     model_registry_dir: str = os.getenv("FCS_MODEL_REGISTRY", "artifacts/candidate-models")
