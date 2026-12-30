@@ -47,3 +47,34 @@ def test_accountant_budget_exhaustion(tmp_path: Path) -> None:
     can_train, rem = acc.can_train(participant_id="isp_02", estimated_epsilon=1.0)
     assert not can_train
     assert rem == 0.5
+
+
+def test_commit_spend_rejects_budget_overrun_and_invalid_reservation(tmp_path: Path) -> None:
+    db_file = tmp_path / "test_overrun.sqlite"
+    acc = PrivacyAccountant(tenant_id="isp_03", db_path=db_file, epsilon_max=2.0)
+
+    # Unknown reservation ID must be rejected
+    with pytest.raises(ValueError, match="Unknown privacy reservation ID"):
+        acc.commit_spend(reservation_id="res_nonexistent", spent_epsilon=0.5, spent_delta=1e-5, round_id="r1")
+
+    # Reserve valid amount, then attempt to commit spend exceeding epsilon_max -> fail closed
+    res_id = acc.reserve_budget(round_id="r1", estimated_epsilon=1.0, target_delta=1e-5)
+    with pytest.raises(ValueError, match="Privacy budget cap exceeded"):
+        acc.commit_spend(reservation_id=res_id, spent_epsilon=2.5, spent_delta=1e-5, round_id="r1")
+
+    # Failed commit must not consume budget or mark reservation committed
+    st = acc.get_status()
+    assert st["cumulative_epsilon"] == 0.0
+    assert st["remaining_epsilon"] == 2.0
+
+    # Valid commit succeeds once, then double-commit with same reservation is rejected
+    receipt = acc.commit_spend(reservation_id=res_id, spent_epsilon=1.0, spent_delta=1e-5, round_id="r1")
+    assert receipt.cumulative_epsilon == 1.0
+    with pytest.raises(ValueError, match="not active"):
+        acc.commit_spend(reservation_id=res_id, spent_epsilon=0.5, spent_delta=1e-5, round_id="r1")
+
+    # Reservation persists across restart
+    res_id_2 = acc.reserve_budget(round_id="r2", estimated_epsilon=0.5, target_delta=1e-5)
+    acc_restarted = PrivacyAccountant(tenant_id="isp_03", db_path=db_file, epsilon_max=2.0)
+    receipt_2 = acc_restarted.commit_spend(reservation_id=res_id_2, spent_epsilon=0.5, spent_delta=1e-5, round_id="r2")
+    assert receipt_2.cumulative_epsilon == 1.5

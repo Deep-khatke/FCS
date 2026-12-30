@@ -81,6 +81,22 @@ class PrivacyAccountant:
                 )
                 """
             )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS privacy_reservations (
+                    reservation_id TEXT PRIMARY KEY,
+                    tenant_id TEXT NOT NULL,
+                    round_id TEXT NOT NULL,
+                    job_id TEXT,
+                    reserved_epsilon REAL NOT NULL,
+                    reserved_delta REAL NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'ACTIVE',
+                    created_at TEXT NOT NULL,
+                    committed_at TEXT,
+                    FOREIGN KEY(tenant_id) REFERENCES tenant_privacy_state(tenant_id)
+                )
+                """
+            )
             # Initialize tenant entry if not exists
             conn.execute(
                 """
@@ -164,6 +180,8 @@ class PrivacyAccountant:
         del_ = reserved_delta if reserved_delta is not None else target_delta
 
         status = self.get_status(tid)
+        if eps < 0 or del_ < 0:
+            raise ValueError("Reserved epsilon and delta must be non-negative.")
         if status["is_exhausted"] or (status["cumulative_epsilon"] + eps > status["epsilon_max"]):
             raise PrivacyBudgetExhaustedError(
                 f"Tenant '{tid}' privacy budget exhausted! "
@@ -171,6 +189,16 @@ class PrivacyAccountant:
             )
 
         reservation_id = f"res_{tid}_{uuid.uuid4().hex[:8]}"
+        with self._get_connection() as conn:
+            conn.execute(
+                """
+                INSERT INTO privacy_reservations (
+                    reservation_id, tenant_id, round_id, job_id,
+                    reserved_epsilon, reserved_delta, status, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, 'ACTIVE', ?)
+                """,
+                (reservation_id, tid, round_id, job_id, eps, del_, datetime.now(UTC).isoformat()),
+            )
         return reservation_id
 
     def commit_spend(
@@ -186,26 +214,65 @@ class PrivacyAccountant:
         round_id: str = "round_1",
         participant_id: Optional[str] = None,
     ) -> PrivacyReceipt:
-        """Commit spend and persist PrivacyReceipt audit record."""
+        """Commit spend and persist PrivacyReceipt audit record.
+
+        Validates that reservation_id corresponds to an active reservation for the
+        tenant and fails closed (raises ValueError) if spending would exceed epsilon_max.
+        """
+        if spent_epsilon < 0 or spent_delta < 0:
+            raise ValueError("Spent epsilon and delta must be non-negative.")
+
         tid = participant_id or self.tenant_id
         self._ensure_tenant(tid)
+        now_iso = datetime.now(UTC).isoformat()
 
         with self._get_connection() as conn:
+            res_row = conn.execute(
+                "SELECT reservation_id, tenant_id, status FROM privacy_reservations WHERE reservation_id = ?",
+                (reservation_id,),
+            ).fetchone()
+            if not res_row:
+                raise ValueError(f"Unknown privacy reservation ID: '{reservation_id}'.")
+            if res_row["tenant_id"] != tid:
+                raise ValueError(
+                    f"Reservation '{reservation_id}' belongs to tenant '{res_row['tenant_id']}', not '{tid}'."
+                )
+            if res_row["status"] != "ACTIVE":
+                raise ValueError(
+                    f"Privacy reservation '{reservation_id}' is not active (status='{res_row['status']}')."
+                )
+
             row = conn.execute(
                 "SELECT cumulative_epsilon, cumulative_delta, epsilon_max, delta_max FROM tenant_privacy_state WHERE tenant_id = ?",
                 (tid,),
             ).fetchone()
+            eps_max = float(row["epsilon_max"])
             cum_eps = float(row["cumulative_epsilon"]) + spent_epsilon
-            cum_del = max(float(row["cumulative_delta"]), spent_delta)
-            new_status = "EXHAUSTED" if cum_eps >= float(row["epsilon_max"]) else "ACTIVE"
+            if cum_eps > eps_max:
+                raise ValueError(
+                    f"Privacy budget cap exceeded for tenant '{tid}': "
+                    f"current={float(row['cumulative_epsilon']):.4f}, spend={spent_epsilon:.4f}, "
+                    f"projected={cum_eps:.4f}, max={eps_max:.4f}."
+                )
 
+            cum_del = max(float(row["cumulative_delta"]), spent_delta)
+            new_status = "EXHAUSTED" if cum_eps >= eps_max else "ACTIVE"
+
+            conn.execute(
+                """
+                UPDATE privacy_reservations
+                SET status = 'COMMITTED', committed_at = ?
+                WHERE reservation_id = ?
+                """,
+                (now_iso, reservation_id),
+            )
             conn.execute(
                 """
                 UPDATE tenant_privacy_state
                 SET cumulative_epsilon = ?, cumulative_delta = ?, current_status = ?, updated_at = ?
                 WHERE tenant_id = ?
                 """,
-                (cum_eps, cum_del, new_status, datetime.now(UTC).isoformat(), tid),
+                (cum_eps, cum_del, new_status, now_iso, tid),
             )
 
             receipt_id = f"rcpt_{uuid.uuid4().hex[:10]}"
@@ -264,8 +331,13 @@ class PrivacyAccountant:
         steps_executed: int,
     ) -> PrivacyReceipt:
         """Alias for commit_spend with positional arguments."""
+        res_id = self.reserve_budget(
+            round_id=round_id,
+            estimated_epsilon=epsilon_spent,
+            target_delta=delta_spent,
+        )
         return self.commit_spend(
-            reservation_id="legacy",
+            reservation_id=res_id,
             spent_epsilon=epsilon_spent,
             spent_delta=delta_spent,
             round_id=round_id,

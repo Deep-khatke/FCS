@@ -32,24 +32,28 @@ class DualSigner:
         self,
         ecdsa_private_key: ec.EllipticCurvePrivateKey,
         mldsa_secret_key: bytes,
+        mldsa_public_key: Optional[bytes] = None,
     ):
+        if mldsa_secret_key and not mldsa_public_key:
+            raise ValueError(
+                "mldsa_public_key must be provided explicitly whenever mldsa_secret_key is supplied; "
+                "slicing secret key bytes is unsafe."
+            )
         self.ecdsa_private_key = ecdsa_private_key
         self.mldsa_secret_key = mldsa_secret_key
         self.ecdsa_public_key = ecdsa_private_key.public_key()
-        self.mldsa_public_key, _ = (
-            # Extract public key from Dilithium secret key bytes or store pair
-            (mldsa_secret_key[32:1984], mldsa_secret_key)
-            if len(mldsa_secret_key) == 4000
-            else (b"", b"")
-        )
+        self.mldsa_public_key = mldsa_public_key if mldsa_public_key is not None else b""
 
     @classmethod
     def create_ephemeral_dev_signer(cls) -> Tuple[DualSigner, Dict[str, str]]:
         """Create an ephemeral signer with fresh keypairs for testing/development."""
         ecdsa_priv, ecdsa_pub = ConventionalSigner.generate_keypair()
         mldsa_pub, mldsa_priv = PostQuantumSigner.generate_keypair()
-        signer = cls(ecdsa_private_key=ecdsa_priv, mldsa_secret_key=mldsa_priv)
-        signer.mldsa_public_key = mldsa_pub
+        signer = cls(
+            ecdsa_private_key=ecdsa_priv,
+            mldsa_secret_key=mldsa_priv,
+            mldsa_public_key=mldsa_pub,
+        )
 
         public_keys = {
             "ecdsa_key_id": ConventionalSigner.get_key_id(ecdsa_pub),
