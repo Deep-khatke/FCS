@@ -133,17 +133,25 @@ def list_rounds(job_id: Optional[str] = None) -> Dict[str, Any]:
     base = checkpoint_mgr.base_dir
     rounds = []
 
-    if base.exists():
-        for j_dir in sorted(base.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
-            if j_dir.is_dir():
-                for r_dir in sorted(j_dir.iterdir()):
-                    m_file = r_dir / "checkpoint_manifest.json"
-                    if m_file.exists():
-                        try:
-                            with open(m_file) as f:
-                                rounds.append(json.load(f))
-                        except Exception:
-                            pass
+    if job_id is not None:
+        if "/" in job_id or "\\" in job_id or ".." in job_id:
+            raise HTTPException(status_code=400, detail="Invalid job_id.")
+        job_dirs = [base / job_id] if (base / job_id).exists() else []
+    elif base.exists():
+        job_dirs = sorted(base.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True)
+    else:
+        job_dirs = []
+
+    for j_dir in job_dirs:
+        if j_dir.is_dir():
+            for r_dir in sorted(j_dir.iterdir()):
+                m_file = r_dir / "checkpoint_manifest.json"
+                if m_file.exists():
+                    try:
+                        with open(m_file) as f:
+                            rounds.append(json.load(f))
+                    except Exception:
+                        pass
 
     return {
         "total_rounds": len(rounds),

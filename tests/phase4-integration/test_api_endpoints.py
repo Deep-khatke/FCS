@@ -1,5 +1,6 @@
 """Integration tests for FastAPI REST API endpoints."""
 
+import json
 from importlib.metadata import version as installed_version
 from pathlib import Path
 
@@ -130,3 +131,33 @@ def test_federation_status_reports_runtime_metadata_and_health(monkeypatch):
 
     monkeypatch.setattr(federation_routes.Path, "exists", lambda path: False)
     assert client.get("/v1/federation/status").json()["status"] == "DEGRADED"
+
+
+def test_federation_rounds_filter_by_job_id(monkeypatch, tmp_path):
+    for job, rid in (("job_a", "round_01"), ("job_a", "round_02"), ("job_b", "round_03")):
+        r_dir = tmp_path / job / rid
+        r_dir.mkdir(parents=True)
+        (r_dir / "checkpoint_manifest.json").write_text(
+            json.dumps({"job_id": job, "round_id": rid})
+        )
+
+    monkeypatch.setattr(
+        "fcs_pfl.checkpoints.manager.CheckpointManager",
+        lambda: type("StubCheckpointManager", (), {"base_dir": tmp_path})(),
+    )
+
+    filtered = client.get("/v1/federation/rounds?job_id=job_a")
+    assert filtered.status_code == 200
+    assert filtered.json()["total_rounds"] == 2
+    assert all(r["job_id"] == "job_a" for r in filtered.json()["rounds"])
+
+    unknown = client.get("/v1/federation/rounds?job_id=missing_job")
+    assert unknown.status_code == 200
+    assert unknown.json() == {"total_rounds": 0, "rounds": []}
+
+    all_rounds = client.get("/v1/federation/rounds")
+    assert all_rounds.status_code == 200
+    assert all_rounds.json()["total_rounds"] == 3
+
+    traversal = client.get("/v1/federation/rounds?job_id=..%2Fjob_a")
+    assert traversal.status_code == 400
