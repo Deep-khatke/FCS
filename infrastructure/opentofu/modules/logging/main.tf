@@ -21,3 +21,31 @@ resource "aws_cloudwatch_log_group" "collector_application_logs" {
     Service     = "CollectorApp"
   }
 }
+
+variable "environment" {
+  description = "Environment identifier"
+  type        = string
+  default     = "dev"
+}
+
+variable "retention_days" {
+  description = "Log retention period in days"
+  type        = number
+  default     = 365
+}
+
+variable "kms_key_arn" {
+  description = "KMS Key ARN for log encryption"
+  type        = string
+  default     = null
+}
+
+output "security_audit_log_group_arn" {
+  description = "ARN of the security audit log group"
+  value       = aws_cloudwatch_log_group.security_audit_log_group.arn
+}
+
+output "collector_log_group_arn" {
+  description = "ARN of the collector application log group"
+  value       = aws_cloudwatch_log_group.collector_application_logs.arn
+}

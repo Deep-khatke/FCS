@@ -33,3 +33,24 @@ resource "aws_cloudwatch_metric_alarm" "degraded_coverage_alarm" {
     Severity    = "Warning"
   }
 }
+
+variable "environment" {
+  description = "Environment identifier"
+  type        = string
+  default     = "dev"
+}
+
+variable "kinesis_stream_name" {
+  description = "Name of the Kinesis telemetry stream to monitor"
+  type        = string
+}
+
+output "sequence_gaps_alarm_arn" {
+  description = "ARN of the sequence gaps CloudWatch alarm"
+  value       = aws_cloudwatch_metric_alarm.sequence_gaps_alarm.arn
+}
+
+output "degraded_coverage_alarm_arn" {
+  description = "ARN of the degraded coverage CloudWatch alarm"
+  value       = aws_cloudwatch_metric_alarm.degraded_coverage_alarm.arn
+}

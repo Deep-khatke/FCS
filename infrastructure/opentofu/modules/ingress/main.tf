@@ -45,3 +45,40 @@ resource "aws_lb_listener" "udp_listener" {
     target_group_arn = aws_lb_target_group.telemetry_tg.arn
   }
 }
+
+variable "environment" {
+  description = "Environment identifier"
+  type        = string
+  default     = "dev"
+}
+
+variable "vpc_id" {
+  description = "VPC ID where NLB is deployed"
+  type        = string
+}
+
+variable "public_subnet_ids" {
+  description = "Public subnets for NLB listeners"
+  type        = list(string)
+}
+
+variable "telemetry_port" {
+  description = "UDP port for NetFlow/IPFIX telemetry"
+  type        = number
+  default     = 2055
+}
+
+output "nlb_dns_name" {
+  description = "DNS name of the Network Load Balancer"
+  value       = aws_lb.telemetry_nlb.dns_name
+}
+
+output "nlb_arn" {
+  description = "ARN of the Network Load Balancer"
+  value       = aws_lb.telemetry_nlb.arn
+}
+
+output "target_group_arn" {
+  description = "ARN of the collector target group"
+  value       = aws_lb_target_group.telemetry_tg.arn
+}

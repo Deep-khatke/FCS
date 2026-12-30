@@ -66,3 +66,37 @@ resource "aws_s3_bucket_policy" "enforce_tls" {
     ]
   })
 }
+
+variable "bucket_prefix" {
+  description = "Prefix for the telemetry archival S3 bucket"
+  type        = string
+  default     = "fcs-telemetry-archive"
+}
+
+variable "environment" {
+  description = "Environment identifier"
+  type        = string
+  default     = "dev"
+}
+
+variable "kms_key_arn" {
+  description = "KMS Key ARN for server-side encryption"
+  type        = string
+  default     = null
+}
+
+variable "retention_days" {
+  description = "Days before transitioning objects to Glacier or expiration"
+  type        = number
+  default     = 90
+}
+
+output "bucket_id" {
+  description = "ID of the telemetry archive S3 bucket"
+  value       = aws_s3_bucket.telemetry_archive.id
+}
+
+output "bucket_arn" {
+  description = "ARN of the telemetry archive S3 bucket"
+  value       = aws_s3_bucket.telemetry_archive.arn
+}
