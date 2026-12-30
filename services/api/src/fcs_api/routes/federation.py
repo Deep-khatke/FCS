@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+from importlib.metadata import PackageNotFoundError, version as package_version
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -35,22 +36,27 @@ class SimulateDropoutRequest(BaseModel):
     dropped_clients: List[str] = Field(default_factory=lambda: ["isp_03"])
 
 
+def _runtime_version(package_name: str) -> str:
+    """Resolve installed package version without inventing hardcoded runtime claims."""
+    try:
+        return package_version(package_name)
+    except PackageNotFoundError:
+        return "unavailable"
+
+
 @router.get("/status")
 def get_federation_status() -> Dict[str, Any]:
     """Return high-level FCS-PFL system status, active model, and cohort health."""
     from fcs_pfl.artifacts.candidate import CandidateModelRegistry
-    from fcs_pfl.checkpoints.manager import CheckpointManager
-    from fcs_pfl.privacy.accountant import PrivacyAccountant
 
     registry = CandidateModelRegistry()
-    accountant = PrivacyAccountant()
-    checkpoint_mgr = CheckpointManager()
 
     # Active model in bundle
     bundle_path = Path("artifacts/candidate-models/default_bundle.json")
+    bundle_exists = bundle_path.exists()
     active_model_id = "pytorchmlp_research_benchmark"
     bundle_status = "ACTIVE"
-    if bundle_path.exists():
+    if bundle_exists:
         try:
             with open(bundle_path) as f:
                 b_data = json.load(f)
@@ -67,12 +73,13 @@ def get_federation_status() -> Dict[str, Any]:
                 candidates.append(d.name)
 
     return {
-        "status": "OPERATIONAL",
+        "status": "OPERATIONAL" if registry.base_dir.exists() and bundle_exists else "DEGRADED",
         "system_name": "FCS-PFL Privacy-Preserving Federated Learning Engine",
         "version": "1.2.0",
-        "framework": "Flower 1.42.0",
-        "differential_privacy": "Opacus 1.6.0 (DP-SGD)",
-        "secure_aggregation": "SecAgg+ (k=5/7 threshold)",
+        "framework": f"Flower {_runtime_version('flwr')}",
+        "differential_privacy": f"Opacus {_runtime_version('opacus')} (DP-SGD)",
+        "secure_aggregation": "SecAgg+ Simulator (k=5/7 threshold, arithmetic simulation)",
+        "is_simulated_secagg": True,
         "active_general_model": active_model_id,
         "bundle_status": bundle_status,
         "total_isp_participants": len(ALL_PARTICIPANTS),

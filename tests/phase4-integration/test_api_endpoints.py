@@ -1,8 +1,12 @@
 """Integration tests for FastAPI REST API endpoints."""
 
+from importlib.metadata import version as installed_version
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 from fcs_api.app import app
 from fcs_api.database import reset_db, seed_demo_data
+from fcs_api.routes import federation as federation_routes
 
 client = TestClient(app)
 
@@ -101,3 +105,28 @@ def test_dev_replay_and_incident_flow():
     rb_resp = client.post(f"/v1/actions/{action_id}/rollback", headers=headers)
     assert rb_resp.status_code == 200
     assert rb_resp.json()["status"] == "ROLLED_BACK"
+
+
+def test_federation_status_reports_runtime_metadata_and_health(monkeypatch):
+    resp = client.get("/v1/federation/status")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["framework"] == f"Flower {installed_version('flwr')}"
+    assert data["differential_privacy"] == f"Opacus {installed_version('opacus')} (DP-SGD)"
+    assert data["secure_aggregation"] == "SecAgg+ Simulator (k=5/7 threshold, arithmetic simulation)"
+    assert data["is_simulated_secagg"] is True
+
+    real_exists = Path.exists
+
+    def exists_without_bundle(path):
+        if "default_bundle.json" in str(path):
+            return False
+        return real_exists(path)
+
+    monkeypatch.setattr(federation_routes.Path, "exists", exists_without_bundle)
+    degraded = client.get("/v1/federation/status")
+    assert degraded.status_code == 200
+    assert degraded.json()["status"] == "DEGRADED"
+
+    monkeypatch.setattr(federation_routes.Path, "exists", lambda path: False)
+    assert client.get("/v1/federation/status").json()["status"] == "DEGRADED"
