@@ -33,6 +33,12 @@ def test_complete_end_to_end_release_candidate_workflow():
     assert auth_resp.status_code == 200
     token = auth_resp.json()["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
+    admin_auth = client.post(
+        "/v1/auth/token",
+        json={"username": "admin_alpha", "password": "FcsDemo2026!"},
+    )
+    assert admin_auth.status_code == 200
+    admin_headers = {"Authorization": f"Bearer {admin_auth.json()['access_token']}"}
 
     # 3. Verify user identity
     me_resp = client.get("/v1/auth/me", headers=headers)
@@ -43,7 +49,7 @@ def test_complete_end_to_end_release_candidate_workflow():
     replay_resp = client.post(
         "/v1/dev/replay/start",
         json={"scenario": "suspicious", "tenant_id": "rural-isp-alpha"},
-        headers=headers,
+        headers=admin_headers,
     )
     assert replay_resp.status_code == 200
     replay_data = replay_resp.json()

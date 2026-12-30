@@ -113,3 +113,35 @@ resource "aws_iam_role_policy_attachment" "auditor_attach" {
   role       = aws_iam_role.auditor_role.name
   policy_arn = aws_iam_policy.auditor_policy.arn
 }
+
+variable "environment" {
+  description = "Environment identifier"
+  type        = string
+  default     = "dev"
+}
+
+variable "kinesis_stream_arn" {
+  description = "ARN of the Kinesis telemetry stream"
+  type        = string
+}
+
+variable "s3_bucket_arn" {
+  description = "ARN of the encrypted S3 storage bucket"
+  type        = string
+}
+
+variable "kms_key_arns" {
+  description = "List of KMS Key ARNs allowed for collector encryption"
+  type        = list(string)
+  default     = []
+}
+
+output "collector_role_arn" {
+  description = "ARN of the collector IAM role"
+  value       = aws_iam_role.collector_role.arn
+}
+
+output "auditor_role_arn" {
+  description = "ARN of the auditor IAM role"
+  value       = aws_iam_role.auditor_role.arn
+}

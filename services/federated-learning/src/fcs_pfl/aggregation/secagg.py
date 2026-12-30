@@ -1,7 +1,9 @@
-"""FCS-PFL Secure Aggregation module for SecAgg+ protocol verification.
+"""FCS-PFL Secure Aggregation arithmetic simulation module (SecAgg+ model).
 
-Encapsulates protocol parameters, threshold verification (k=5 of 7),
-clipping/quantization analysis, and dropout simulation.
+NOTE: This module is an arithmetic simulation only — it performs quantized
+integer modular summation and averaging of client updates with threshold (k=5
+of 7) dropout gating. It does NOT implement pairwise Diffie-Hellman key
+agreement, secret sharing, or cryptographic masking/unmasking.
 """
 
 from __future__ import annotations

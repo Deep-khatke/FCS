@@ -35,6 +35,8 @@ PROHIBITED_PATTERNS = [
 
 EXCLUDED_PATHS = {
     ".git",
+    ".venv",
+    "venv",
     ".pytest_cache",
     ".mypy_cache",
     ".ruff_cache",
@@ -104,7 +106,7 @@ class ZeroCostScanner:
         for p in self.root_dir.rglob("*"):
             if not p.is_file():
                 continue
-            if any(part in EXCLUDED_PATHS for part in p.parts):
+            if any(part in EXCLUDED_PATHS or part.endswith(".egg-info") for part in p.parts):
                 continue
             if p.suffix.lower() not in (
                 ".py", ".tf", ".yaml", ".yml", ".json", ".sh", ".ps1", ".toml", ".js", ".ts", ".tsx"

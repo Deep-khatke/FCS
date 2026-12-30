@@ -384,7 +384,7 @@ def submit_analyst_feedback(
 @dev_router.post("/replay")
 def trigger_synthetic_replay(
     scenario: str = Query(default="SYNTHETIC_7_DAY"),
-    user: dict[str, Any] = Depends(get_current_user),
+    user: dict[str, Any] = Depends(require_role("TENANT_ADMIN", "PLATFORM_ADMIN")),
 ) -> dict[str, Any]:
     """Development endpoint to replay synthetic telemetry stream."""
     return {

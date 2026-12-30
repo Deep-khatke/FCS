@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
-from ..auth.dependencies import get_current_user, verify_tenant_boundary
+from ..auth.dependencies import get_current_user, require_role, verify_tenant_boundary
 from ..config import settings
 from ..database import reset_db, seed_demo_data
 from ..telemetry.ingest import TelemetryIngestionPipeline
@@ -37,7 +37,7 @@ def verify_dev_mode() -> None:
 @router.post("/replay/start")
 def start_replay(
     req: StartReplayRequest,
-    user: dict[str, Any] = Depends(get_current_user),
+    user: dict[str, Any] = Depends(require_role("TENANT_ADMIN", "PLATFORM_ADMIN")),
 ) -> dict[str, Any]:
     """
     Trigger a reproducible synthetic flow telemetry replay scenario for demonstration and testing.
@@ -71,7 +71,7 @@ def get_replay_status(
 
 @router.post("/reset")
 def reset_demo_database(
-    _user: dict[str, Any] = Depends(get_current_user),
+    _user: dict[str, Any] = Depends(require_role("TENANT_ADMIN", "PLATFORM_ADMIN")),
 ) -> dict[str, Any]:
     """
     Wipe and re-seed the development demonstration database to its clean initial state.
@@ -89,7 +89,7 @@ def reset_demo_database(
 @router.post("/telemetry/ingest")
 def ingest_real_flows(
     req: IngestBatchRequest,
-    user: dict[str, Any] = Depends(get_current_user),
+    user: dict[str, Any] = Depends(require_role("TENANT_ADMIN", "PLATFORM_ADMIN")),
 ) -> dict[str, Any]:
     """
     Ingest arbitrary real or custom flow telemetry records directly into the pipeline.

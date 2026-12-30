@@ -11,20 +11,17 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import numpy as np
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from fcs_pfl.artifacts.candidate import CandidateModelRegistry
-from fcs_pfl.checkpoints.manager import CheckpointManager
-from fcs_pfl.contracts.manifests import CandidateStatus
-from fcs_pfl.orchestration.runner import ALL_PARTICIPANTS, FederationRunner
-from fcs_pfl.privacy.accountant import PrivacyAccountant
+from ..auth.dependencies import require_role
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/v1/federation", tags=["Federated Learning"])
 dev_router = APIRouter(prefix="/v1/dev/federation", tags=["Federated Learning Dev"])
+
+ALL_PARTICIPANTS = [f"isp_{i:02d}" for i in range(1, 8)]
 
 
 class RunSimulationRequest(BaseModel):
@@ -41,6 +38,10 @@ class SimulateDropoutRequest(BaseModel):
 @router.get("/status")
 def get_federation_status() -> Dict[str, Any]:
     """Return high-level FCS-PFL system status, active model, and cohort health."""
+    from fcs_pfl.artifacts.candidate import CandidateModelRegistry
+    from fcs_pfl.checkpoints.manager import CheckpointManager
+    from fcs_pfl.privacy.accountant import PrivacyAccountant
+
     registry = CandidateModelRegistry()
     accountant = PrivacyAccountant()
     checkpoint_mgr = CheckpointManager()
@@ -85,6 +86,8 @@ def get_federation_status() -> Dict[str, Any]:
 @router.get("/participants")
 def list_participants() -> Dict[str, Any]:
     """List all 7 simulated ISP participants, connection status, and privacy spend."""
+    from fcs_pfl.privacy.accountant import PrivacyAccountant
+
     accountant = PrivacyAccountant()
     statuses = accountant.get_all_tenant_statuses()
     participants_info = []
@@ -117,6 +120,8 @@ def list_participants() -> Dict[str, Any]:
 @router.get("/rounds")
 def list_rounds(job_id: Optional[str] = None) -> Dict[str, Any]:
     """List completed training round checkpoints."""
+    from fcs_pfl.checkpoints.manager import CheckpointManager
+
     checkpoint_mgr = CheckpointManager()
     base = checkpoint_mgr.base_dir
     rounds = []
@@ -142,6 +147,8 @@ def list_rounds(job_id: Optional[str] = None) -> Dict[str, Any]:
 @router.get("/rounds/{round_id}")
 def get_round_detail(round_id: str) -> Dict[str, Any]:
     """Get metadata for a specific round."""
+    from fcs_pfl.checkpoints.manager import CheckpointManager
+
     checkpoint_mgr = CheckpointManager()
     base = checkpoint_mgr.base_dir
 
@@ -160,6 +167,8 @@ def get_round_detail(round_id: str) -> Dict[str, Any]:
 @router.get("/models")
 def list_candidate_models() -> Dict[str, Any]:
     """List registered candidate models and their validation status."""
+    from fcs_pfl.artifacts.candidate import CandidateModelRegistry
+
     registry = CandidateModelRegistry()
     models = []
 
@@ -183,6 +192,8 @@ def list_candidate_models() -> Dict[str, Any]:
 @router.get("/models/{model_id}")
 def get_candidate_model(model_id: str) -> Dict[str, Any]:
     """Fetch details for a specific model candidate."""
+    from fcs_pfl.artifacts.candidate import CandidateModelRegistry
+
     registry = CandidateModelRegistry()
     c_dir = registry.base_dir / model_id
     if not c_dir.exists():
@@ -204,6 +215,8 @@ def get_candidate_model(model_id: str) -> Dict[str, Any]:
 @router.get("/privacy-status")
 def get_privacy_status(tenant_id: Optional[str] = Query(None)) -> Dict[str, Any]:
     """Query cumulative privacy accounting for an authorized tenant or all tenants."""
+    from fcs_pfl.privacy.accountant import PrivacyAccountant
+
     accountant = PrivacyAccountant()
     if tenant_id:
         st = accountant.get_status(tenant_id)
@@ -236,8 +249,13 @@ def federation_health() -> Dict[str, Any]:
 # ==========================================
 
 @dev_router.post("/run")
-def trigger_federation_run(req: RunSimulationRequest) -> Dict[str, Any]:
+def trigger_federation_run(
+    req: RunSimulationRequest,
+    _user: dict[str, Any] = Depends(require_role("TENANT_ADMIN", "PLATFORM_ADMIN")),
+) -> Dict[str, Any]:
     """Development trigger to execute a federated training simulation round."""
+    from fcs_pfl.orchestration.runner import FederationRunner
+
     runner = FederationRunner()
     regime = req.partition.replace("-", "_")
     report = runner.run_experiment(
@@ -251,9 +269,14 @@ def trigger_federation_run(req: RunSimulationRequest) -> Dict[str, Any]:
 
 
 @dev_router.post("/simulate-dropout")
-def simulate_dropout_test(req: SimulateDropoutRequest) -> Dict[str, Any]:
+def simulate_dropout_test(
+    req: SimulateDropoutRequest,
+    _user: dict[str, Any] = Depends(require_role("TENANT_ADMIN", "PLATFORM_ADMIN")),
+) -> Dict[str, Any]:
     """Test SecAgg+ threshold behavior with dropouts."""
+    import numpy as np
     from fcs_pfl.aggregation.secagg import SecAggConfig, SecAggProtocolSimulator
+
     sim = SecAggProtocolSimulator(SecAggConfig(num_participants=7, reconstruction_threshold=5))
     dummy_updates = {pid: [np.random.randn(64, 14).astype(np.float32)] for pid in ALL_PARTICIPANTS}
     _, outcome = sim.simulate_aggregation(dummy_updates, dropped_clients=req.dropped_clients)
