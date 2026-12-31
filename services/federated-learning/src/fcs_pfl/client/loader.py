@@ -152,7 +152,7 @@ class TenantPartitionLoader:
             y_arr = df["Attack"].to_numpy().astype(np.int64)
         elif "label" in df.columns:
             raw_labels = df["label"].to_list()
-            y_arr = np.array([0 if str(l).lower() in ("benign", "0") else 1 for l in raw_labels], dtype=np.int64)
+            y_arr = np.array([0 if str(lbl).lower() in ("benign", "0") else 1 for lbl in raw_labels], dtype=np.int64)
         else:
             y_arr = np.zeros(len(df), dtype=np.int64)
 

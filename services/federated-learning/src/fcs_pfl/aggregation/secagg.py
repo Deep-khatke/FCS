@@ -97,7 +97,7 @@ class SecAggProtocolSimulator:
         dq = self.dequantize(q, num_active_clients=1)
 
         errors = []
-        for orig, recon in zip(weights, dq):
+        for orig, recon in zip(weights, dq, strict=False):
             err = np.abs(orig - recon)
             errors.extend(err.flatten().tolist())
 

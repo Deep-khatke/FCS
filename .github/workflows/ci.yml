@@ -38,7 +38,6 @@ jobs:
           pip install ruff mypy pydantic cryptography pytest boto3
 
       - name: "Run Ruff Linter"
-        continue-on-error: true
         run: python -m ruff check .
 
       - name: "Run Mypy Strict Type Check"

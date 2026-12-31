@@ -4,11 +4,11 @@ Validates all 20 adjacent component interfaces in FCS Architecture v1.2.
 """
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 
-class InterfaceStatus(str, Enum):
+class InterfaceStatus(StrEnum):
     COMPATIBLE = "COMPATIBLE"
     PARTIALLY_COMPATIBLE = "PARTIALLY_COMPATIBLE"
     INCOMPATIBLE = "INCOMPATIBLE"

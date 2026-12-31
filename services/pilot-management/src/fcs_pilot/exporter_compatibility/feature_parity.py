@@ -86,8 +86,8 @@ class FeatureParityValidator:
             matched.add("SRC_TO_DST_AVG_THROUGHPUT")
 
         total_features = len(self._locked_feature_names)
-        matched_list = sorted(list(matched.intersection(set(self._locked_feature_names))))
-        missing_list = sorted(list(set(self._locked_feature_names) - matched))
+        matched_list = sorted(matched.intersection(set(self._locked_feature_names)))
+        missing_list = sorted(set(self._locked_feature_names) - matched)
 
         # Check specialist compatibility
         compatible_specialists = []

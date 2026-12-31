@@ -9,14 +9,14 @@ from __future__ import annotations
 
 import hashlib
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 import rfc8785
 from pydantic import BaseModel, Field
 
 
-class SignatureAlgorithm(str, Enum):
+class SignatureAlgorithm(StrEnum):
     """Approved signature algorithm identifiers."""
     ECDSA_P256_SHA384 = "ECDSA_P256_SHA384"
     ML_DSA_65 = "ML_DSA_65"  # NIST FIPS 204 Parameter Set

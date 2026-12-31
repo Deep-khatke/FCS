@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import logging
 import time
-from enum import Enum
+from enum import StrEnum
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
 
-class RoundState(str, Enum):
+class RoundState(StrEnum):
     """Allowed states for an FCS-PFL training round."""
 
     CREATED = "CREATED"

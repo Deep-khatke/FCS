@@ -24,7 +24,6 @@ from fcs_pilot.operations.escalation import IncidentEscalationManager
 from fcs_pilot.operations.health_monitor import OperationalHealthMonitor
 from fcs_pilot.readiness.gates_evaluator import PilotReadinessEvaluator
 from fcs_pilot.response_validation.safety_validator import ResponseSafetyValidator
-from fcs_pilot.shadow_monitoring.engine import ShadowMonitoringEngine
 from fcs_pilot.shadow_monitoring.seven_day_evaluator import SevenDayEvaluator
 from pydantic import BaseModel, Field
 
@@ -227,7 +226,6 @@ def get_shadow_metrics(
     target_tenant_id = tenant_id or user.get("tenant_id") or "rural-isp-alpha"
     verify_tenant_boundary(user, target_tenant_id)
 
-    engine = ShadowMonitoringEngine(target_tenant_id, shadow_mode_enabled=True)
     return {
         "tenant_id": target_tenant_id,
         "shadow_mode_active": True,

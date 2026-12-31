@@ -67,10 +67,8 @@ class ModelPromotionPipeline:
             eval_digest = hashlib.sha256(
                 json.dumps(cand_data.get("holdout_evaluation_metrics", {})).encode()
             ).hexdigest()
-            feature_digest = cand_data.get("feature_schema_digest", "92f73ab100db06d8")
         else:
             eval_digest = "sha256-eval-reference-holdout-verified"
-            feature_digest = "92f73ab100db06d8"
 
         release_id = f"rel-{uuid.uuid4().hex[:12]}"
         release = ReleaseRecord(

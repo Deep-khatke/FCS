@@ -152,7 +152,7 @@ class DualSigner:
         except Exception as e:
             if isinstance(e, DualSignatureVerificationError):
                 raise
-            raise DualSignatureVerificationError(f"ECDSA verification error: {str(e)}")
+            raise DualSignatureVerificationError(f"ECDSA verification error: {str(e)}") from e
 
         # 4. Verify Post-Quantum Signature (ML-DSA-65)
         if manifest.post_quantum_signature.algorithm != SignatureAlgorithm.ML_DSA_65:
@@ -173,6 +173,6 @@ class DualSigner:
         except Exception as e:
             if isinstance(e, DualSignatureVerificationError):
                 raise
-            raise DualSignatureVerificationError(f"ML-DSA-65 verification error: {str(e)}")
+            raise DualSignatureVerificationError(f"ML-DSA-65 verification error: {str(e)}") from e
 
         return True

@@ -31,7 +31,6 @@ def aggregate_metrics(metrics: list[tuple[int, Metrics]]) -> Metrics:
     if not metrics:
         return {}
 
-    total_examples = sum(num_examples for num_examples, _ in metrics)
     aggregated: dict[str, Scalar] = {}
 
     keys = set()
@@ -52,7 +51,7 @@ def aggregate_metrics(metrics: list[tuple[int, Metrics]]) -> Metrics:
                 aggregated[f"max_{key}"] = float(np.max(values))
             else:
                 # Weighted average for utility metrics
-                weighted_avg = sum(v * w for v, w in zip(values, weights)) / max(sum(weights), 1)
+                weighted_avg = sum(v * w for v, w in zip(values, weights, strict=False)) / max(sum(weights), 1)
                 aggregated[key] = float(weighted_avg)
 
     return aggregated

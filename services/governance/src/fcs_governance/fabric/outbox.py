@@ -157,7 +157,7 @@ class AuditOutboxRelay:
 
         for event in pending:
             try:
-                payload = json.loads(event.payload_json)
+                json.loads(event.payload_json)
                 if event.event_type == "RELEASE_REGISTRATION":
                     # Check if already on ledger
                     existing = self.ledger.query_release(event.aggregate_id)

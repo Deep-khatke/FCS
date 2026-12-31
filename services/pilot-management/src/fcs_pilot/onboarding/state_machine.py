@@ -128,7 +128,7 @@ class OnboardingStateMachine:
         if target_state not in allowed:
             raise OnboardingError(
                 f"Illegal transition: Cannot transition pilot '{pilot_id}' from {current_state} to {target_state}. "
-                f"Allowed target states: {sorted(list(allowed))}"
+                f"Allowed target states: {sorted(allowed)}"
             )
 
         # 3. Verify specific prerequisite gates

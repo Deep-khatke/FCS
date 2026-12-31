@@ -7,14 +7,14 @@ FCS Architecture v1.2 | Zero-Cost Invariant: ₹0 / $0
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 from ..contracts.manifest import SignatureAlgorithm
 
 
-class KeyStatus(str, Enum):
+class KeyStatus(StrEnum):
     """Lifecycle status of a registered cryptographic key."""
     ACTIVE = "ACTIVE"
     ROTATED = "ROTATED"

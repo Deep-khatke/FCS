@@ -6,7 +6,7 @@ Architecture Version: 1.2.0 | Zero-Cost Invariant: ₹0 / $0
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from .state import ReleaseState
 
 
-class GovernanceOrg(str, Enum):
+class GovernanceOrg(StrEnum):
     """The four consortium governing organizations defined by Architecture v1.2."""
     ISP_GOVERNANCE_A = "ISP_GOVERNANCE_A"
     ISP_GOVERNANCE_B = "ISP_GOVERNANCE_B"
@@ -22,7 +22,7 @@ class GovernanceOrg(str, Enum):
     PLATFORM_GOVERNANCE = "PLATFORM_GOVERNANCE"
 
 
-class ApprovalRole(str, Enum):
+class ApprovalRole(StrEnum):
     """Authorized reviewer roles."""
     REVIEWER_A = "REVIEWER_A"  # Primary security reviewer
     REVIEWER_B = "REVIEWER_B"  # Independent ML/privacy reviewer
@@ -69,7 +69,7 @@ class ReleaseRecord(BaseModel):
     updated_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
-class RevocationReason(str, Enum):
+class RevocationReason(StrEnum):
     """Approved justification categories for model revocation."""
     VULNERABILITY_DISCOVERED = "VULNERABILITY_DISCOVERED"
     ACCURACY_DEGRADATION = "ACCURACY_DEGRADATION"
@@ -104,7 +104,7 @@ class AuditBatchRecord(BaseModel):
     timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
-class OutboxStatus(str, Enum):
+class OutboxStatus(StrEnum):
     """Status of outbox events awaiting ledger commitment."""
     PENDING = "PENDING"
     COMMITTED = "COMMITTED"

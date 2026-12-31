@@ -63,7 +63,7 @@ class RealisticModelEvaluator:
         per_attack_hits: dict[str, int] = dict.fromkeys(cls.KNOWN_ATTACKS, 0)
         per_attack_totals: dict[str, int] = dict.fromkeys(cls.KNOWN_ATTACKS, 0)
 
-        for i in range(n_samples):
+        for _i in range(n_samples):
             # 60% benign, 40% malicious
             is_malicious = np.random.rand() > 0.60
             true_labels.append(1 if is_malicious else 0)

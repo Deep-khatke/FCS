@@ -1,7 +1,7 @@
 """Configuration and settings for FCS Platform (Phases 4-11 Hardened)."""
 
 import os
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -9,7 +9,7 @@ import yaml
 from pydantic import BaseModel, Field
 
 
-class EnvironmentProfile(str, Enum):
+class EnvironmentProfile(StrEnum):
     DEVELOPMENT = "DEVELOPMENT"
     INTEGRATION = "INTEGRATION"
     STAGING_REFERENCE = "STAGING_REFERENCE"

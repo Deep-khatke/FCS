@@ -75,7 +75,6 @@ class ScenarioRunner:
             is_attack_flow = inject_threat and (i >= flow_count // 2)
             packets = 500 if is_attack_flow else 5
             bytes_count = 600_000 if is_attack_flow else 1200
-            dst_port = 80 if not is_attack_flow else (i % 1000 + 1 if threat_type == "syn_port_scan" else 53)
             syn_flag = True if (is_attack_flow and threat_type == "volumetric_flood") else False
 
             ev = FlowEvent(

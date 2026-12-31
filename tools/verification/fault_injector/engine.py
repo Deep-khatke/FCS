@@ -9,7 +9,7 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +27,7 @@ for _p in [
         sys.path.insert(0, str(_p))
 
 
-class FaultStatus(str, Enum):
+class FaultStatus(StrEnum):
     PASS = "PASS"
     FAIL = "FAIL"
     BLOCKED = "BLOCKED"
@@ -588,7 +588,6 @@ class FaultInjectionEngine:
     def run_fault_f17_secagg_quorum_loss(self) -> FaultResult:
         """F17: SecAgg+ quorum loss (3 drop, 4 survive)."""
         t0 = time.perf_counter()
-        total_clients = 7
         surviving_clients = 4
         quorum_required = 5
         has_quorum = surviving_clients >= quorum_required
@@ -855,7 +854,7 @@ class FaultInjectionEngine:
                 (action_id, "inc_f24", tenant_id, "usr_test", now_str, "TEMPORARY_BLOCK", "198.51.100.99", "EDGE_FIREWALL", 1, "PENDING", f"idem_{action_id}", now_str),
             )
 
-        res = FirewallSimulator.apply_rule(
+        FirewallSimulator.apply_rule(
             action_id=action_id,
             tenant_id=tenant_id,
             target="198.51.100.99",

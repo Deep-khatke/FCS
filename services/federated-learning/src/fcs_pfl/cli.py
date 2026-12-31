@@ -7,6 +7,7 @@ privacy verification, secure aggregation testing, benchmarks, and candidate gove
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import logging
 import sys
@@ -77,12 +78,9 @@ def cmd_verify_prerequisites(args: argparse.Namespace) -> int:
     errors = []
 
     # Check dependencies
-    try:
-        import flwr
-        import opacus
-        import torch
-    except ImportError as e:
-        errors.append(f"Missing dependency: {e}")
+    for pkg in ("flwr", "opacus", "torch"):
+        if importlib.util.find_spec(pkg) is None:
+            errors.append(f"Missing dependency: {pkg}")
 
     # Check partition files
     loader = TenantPartitionLoader()
