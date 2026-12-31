@@ -19,9 +19,9 @@ from .models import (
     RevocationRecord,
 )
 from .state import (
+    VALID_RELEASE_TRANSITIONS,
     InvalidStateTransitionError,
     ReleaseState,
-    VALID_RELEASE_TRANSITIONS,
     validate_release_transition,
 )
 

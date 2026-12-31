@@ -4,6 +4,7 @@ import logging
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
+
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger("fcs_pilot.analyst_feedback")

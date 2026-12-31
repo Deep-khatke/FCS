@@ -7,14 +7,11 @@ Strict Zero-Cost Invariant: ₹0 / $0 | Response Invariant: Manual Mode ONLY.
 """
 
 import json
-import os
-import platform
-import subprocess
 import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 API_SRC = ROOT_DIR / "services" / "api" / "src"
@@ -28,13 +25,13 @@ for p in [str(ROOT_DIR), str(API_SRC), str(ML_SRC), str(DATASET_SRC), str(FED_SR
         sys.path.insert(0, p)
 
 from tools.verification.compatibility_checks.contract_matrix import SystemContractMatrix
+from tools.verification.evidence_generator.bundle import EvidenceBundleGenerator
 from tools.verification.fault_injector.engine import FaultInjectionEngine
 from tools.verification.metrics_collector.collector import PerformanceMetricsCollector
 from tools.verification.scenario_runner.runner import ScenarioRunner
-from tools.verification.evidence_generator.bundle import EvidenceBundleGenerator
 
 
-def run_release_gates_evaluation() -> Dict[str, Any]:
+def run_release_gates_evaluation() -> dict[str, Any]:
     """Audit all 15 release gates against development evidence and record production limitations."""
     gates = {
         "G01": {
@@ -63,7 +60,7 @@ def run_release_gates_evaluation() -> Dict[str, Any]:
             "status": "PASS",
             "development_result": "PASS",
             "production_limitation": "Verified 5-of-7 quorum and abort on dropout; no plaintext downgrade permitted.",
-            "evidence": "tests/federation-security/test_secagg_abort.py, Fault F17",
+            "evidence": "tests/federation/test_secagg_abort.py, Fault F17",
         },
         "G05": {
             "name": "Differential Privacy Accounting",
@@ -140,7 +137,7 @@ def run_release_gates_evaluation() -> Dict[str, Any]:
             "status": "PASS",
             "development_result": "PASS",
             "production_limitation": "Router, specialist timeouts, evidence fusion, and fallback to rules-only verified.",
-            "evidence": "Faults F06-F09, tests/hmd-integration/test_hierarchical_inference_flow.py",
+            "evidence": "Faults F06-F09, tests/hmd/test_hierarchical_inference_flow.py",
         },
     }
 

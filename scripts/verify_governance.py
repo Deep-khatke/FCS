@@ -6,11 +6,9 @@ Emits machine-readable verification summary to artifacts/release/milestone_statu
 FCS Architecture v1.2 | Phase 7 Consortium Governance | Zero-Cost: ₹0 / $0
 """
 
-import hashlib
 import json
-import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 project_root = Path(__file__).resolve().parent.parent
@@ -24,20 +22,15 @@ from fcs_governance.contracts.models import (
     EndorsementRecord,
     GovernanceOrg,
     ReleaseRecord,
-    RevocationReason,
 )
 from fcs_governance.contracts.state import ReleaseState
-from fcs_governance.crypto.canonical import canonicalize_and_validate_size
-from fcs_governance.crypto.conventional import ConventionalSigner
 from fcs_governance.crypto.dual_signer import DualSignatureVerificationError, DualSigner
-from fcs_governance.crypto.post_quantum import PostQuantumSigner
 from fcs_governance.fabric.endorsement import EndorsementPolicyError, EndorsementPolicyEvaluator
 from fcs_governance.fabric.ledger_mock import MockFabricLedger, QuorumLossError
 from fcs_governance.fabric.outbox import AuditOutboxRelay
 from fcs_governance.fabric.recovery import LedgerOutageManager
 from fcs_governance.workflow.approval import GovernanceApprovalError, ReleaseApprovalEngine
 from fcs_governance.workflow.integration import FCSHMDGovernanceAdapter
-from fcs_governance.workflow.promotion import ModelPromotionPipeline
 from fcs_governance.workflow.rollback import ModelRollbackEngine, RollbackSecurityError
 
 
@@ -285,7 +278,7 @@ def main():
         "architecture_version": "1.2.0",
         "github_repository": "https://github.com/Deep-khatke/industry-2-",
         "status": overall_status,
-        "completed_at": datetime.now(timezone.utc).isoformat(),
+        "completed_at": datetime.now(UTC).isoformat(),
         "budget_expenditure_inr": 0.0,
         "budget_expenditure_usd": 0.0,
         "gates": {

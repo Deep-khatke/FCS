@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import os
-from typing import List, Tuple
+
 from ..contracts.models import AuditBatchRecord
 
 
@@ -20,7 +20,7 @@ class AuditCommitmentTree:
 
     DOMAIN_SEPARATOR = b"FCS_AUDIT_MERKLE_V1"
 
-    def __init__(self, batch_id: str, raw_event_payloads: List[bytes], salt: bytes | None = None):
+    def __init__(self, batch_id: str, raw_event_payloads: list[bytes], salt: bytes | None = None):
         if not raw_event_payloads:
             raise ValueError("Audit batch cannot be empty")
 
@@ -49,7 +49,7 @@ class AuditCommitmentTree:
         h.update(right)
         return h.digest()
 
-    def _build_tree(self, leaves: List[bytes]) -> List[List[bytes]]:
+    def _build_tree(self, leaves: list[bytes]) -> list[list[bytes]]:
         """Construct balanced Merkle tree levels."""
         levels = [leaves]
         current = leaves
@@ -81,7 +81,7 @@ class AuditCommitmentTree:
             domain_separator="FCS_AUDIT_MERKLE_V1",
         )
 
-    def generate_proof(self, index: int) -> List[Tuple[str, str]]:
+    def generate_proof(self, index: int) -> list[tuple[str, str]]:
         """Generate Merkle audit path for the leaf at given index."""
         if not (0 <= index < len(self.leaves)):
             raise IndexError("Index out of bounds")
@@ -101,7 +101,7 @@ class AuditCommitmentTree:
         root_hex: str,
         leaf_payload: bytes,
         salt_hex: str,
-        proof: List[Tuple[str, str]],
+        proof: list[tuple[str, str]],
     ) -> bool:
         """Verify an inclusion proof against the committed Merkle root."""
         salt = bytes.fromhex(salt_hex)

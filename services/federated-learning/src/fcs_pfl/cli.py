@@ -7,24 +7,22 @@ privacy verification, secure aggregation testing, benchmarks, and candidate gove
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import logging
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
 
 import flwr
 import numpy as np
 import opacus
 import torch
 
-from fcs_pfl.admission.validator import LOCKED_FEATURE_SCHEMA_DIGEST, ParticipantAdmissionValidator
+from fcs_pfl.admission.validator import LOCKED_FEATURE_SCHEMA_DIGEST
 from fcs_pfl.aggregation.secagg import SecAggConfig, SecAggProtocolSimulator
 from fcs_pfl.artifacts.candidate import CandidateModelRegistry
 from fcs_pfl.client.loader import TenantPartitionLoader
-from fcs_pfl.contracts.manifests import AggregationProtocol, CandidateStatus, RoundManifest
-from fcs_pfl.evaluation.evaluator import FederatedModelEvaluator
 from fcs_pfl.models.mlp import TabularMLPNet
 from fcs_pfl.orchestration.runner import ALL_PARTICIPANTS, FederationRunner
 from fcs_pfl.privacy.accountant import PrivacyAccountant
@@ -44,7 +42,7 @@ def cmd_inspect(args: argparse.Namespace) -> int:
     print(f"Flower Version:       {flwr.__version__}")
     print(f"Opacus Version:       {opacus.__version__}")
     print(f"Feature Spec Digest:  {LOCKED_FEATURE_SCHEMA_DIGEST[:16]}... (deployable_v1, 14 features)")
-    print(f"Zero-Cost Compliance: VERIFIED (Strictly local CPU execution, ₹0.00 / $0.00)")
+    print("Zero-Cost Compliance: VERIFIED (Strictly local CPU execution, ₹0.00 / $0.00)")
 
     # Partitions Check
     partitions_dir = Path("data/processed/partitions")
@@ -80,12 +78,9 @@ def cmd_verify_prerequisites(args: argparse.Namespace) -> int:
     errors = []
 
     # Check dependencies
-    try:
-        import flwr
-        import opacus
-        import torch
-    except ImportError as e:
-        errors.append(f"Missing dependency: {e}")
+    for pkg in ("flwr", "opacus", "torch"):
+        if importlib.util.find_spec(pkg) is None:
+            errors.append(f"Missing dependency: {pkg}")
 
     # Check partition files
     loader = TenantPartitionLoader()

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any
 
 from fcs_pfl.contracts.manifests import RoundManifest
 
@@ -22,10 +22,10 @@ class ParticipantAdmissionValidator:
     def __init__(self, tenant_id: str = "isp_01", approved_coordinator_id: str = "fcs_dev_coordinator_signed") -> None:
         self.tenant_id = tenant_id
         self.approved_coordinator_id = approved_coordinator_id
-        self._seen_nonces: Set[str] = set()
+        self._seen_nonces: set[str] = set()
         self._last_sequence: int = 0
 
-    def validate(self, manifest: RoundManifest, participant_id: Optional[str] = None) -> Tuple[bool, Optional[str]]:
+    def validate(self, manifest: RoundManifest, participant_id: str | None = None) -> tuple[bool, str | None]:
         """Convenience method returning (is_valid, reason)."""
         pid = participant_id or self.tenant_id
         old_id = self.tenant_id
@@ -36,12 +36,12 @@ class ParticipantAdmissionValidator:
             return True, None
         return False, "; ".join(res["reasons"])
 
-    def validate_manifest(self, manifest: RoundManifest) -> Dict[str, Any]:
+    def validate_manifest(self, manifest: RoundManifest) -> dict[str, Any]:
         """
         Conducts client-side pre-flight admission checks before joining a training round.
         Returns dict with is_admitted bool and reason list.
         """
-        reasons: List[str] = []
+        reasons: list[str] = []
 
         # 1. Verify coordinator signature/identity
         if manifest.coordinator_signature != self.approved_coordinator_id:

@@ -138,6 +138,8 @@ ignore = [
 "tools/*" = ["E402"]
 "services/ml_training/src/fcs_ml/hmd/cli.py" = ["E402"]
 "services/federated-learning/src/fcs_pfl/cli.py" = ["E402"]
+"services/api/src/fcs_api/app.py" = ["E402"]
+"services/api/src/fcs_api/routes/governance.py" = ["E402"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["packages", "services", "adapters", "tools", "fcs_udip", "fcs_ml", "fcs_pfl"]

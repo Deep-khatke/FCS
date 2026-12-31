@@ -9,15 +9,12 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Dict, List, Optional
 
 from ..contracts.manifest import CanonicalManifestBody, DualSignedReleaseManifest
 from ..contracts.models import (
-    ApprovalRole,
     EndorsementRecord,
-    GovernanceOrg,
     ReleaseRecord,
 )
 from ..contracts.state import ReleaseState, validate_release_transition
@@ -41,7 +38,7 @@ class ModelPromotionPipeline:
         self.outbox = outbox
         self.dual_signer = dual_signer
         self.registry_dir = Path(registry_dir)
-        self.releases: Dict[str, ReleaseRecord] = {}
+        self.releases: dict[str, ReleaseRecord] = {}
 
     def create_release_from_candidate(
         self,
@@ -70,10 +67,8 @@ class ModelPromotionPipeline:
             eval_digest = hashlib.sha256(
                 json.dumps(cand_data.get("holdout_evaluation_metrics", {})).encode()
             ).hexdigest()
-            feature_digest = cand_data.get("feature_schema_digest", "92f73ab100db06d8")
         else:
             eval_digest = "sha256-eval-reference-holdout-verified"
-            feature_digest = "92f73ab100db06d8"
 
         release_id = f"rel-{uuid.uuid4().hex[:12]}"
         release = ReleaseRecord(
@@ -99,8 +94,8 @@ class ModelPromotionPipeline:
         self,
         release_id: str,
         manifest_sequence: int = 1,
-        validity_start: Optional[str] = None,
-        validity_end: Optional[str] = None,
+        validity_start: str | None = None,
+        validity_end: str | None = None,
     ) -> DualSignedReleaseManifest:
         """
         Verify approvals, produce canonical manifest body, and apply dual signatures.
@@ -113,7 +108,7 @@ class ModelPromotionPipeline:
         validate_release_transition(release.status, ReleaseState.SIGNING_PENDING)
         release.status = ReleaseState.SIGNING_PENDING
 
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         start = validity_start or now
         end = validity_end or "2099-01-01T00:00:00Z"
 
@@ -143,7 +138,7 @@ class ModelPromotionPipeline:
     def commit_to_consortium_ledger(
         self,
         release_id: str,
-        endorsements: List[EndorsementRecord],
+        endorsements: list[EndorsementRecord],
     ) -> str:
         """
         Submit signed release to Fabric ledger with 3-of-4 consortium endorsements.
@@ -166,7 +161,7 @@ class ModelPromotionPipeline:
         # Submit to Fabric ledger
         tx_id = self.ledger.register_release(release, endorsements)
         release.ledger_tx_id = tx_id
-        release.committed_at = datetime.now(timezone.utc).isoformat()
+        release.committed_at = datetime.now(UTC).isoformat()
         release.endorsements = endorsements
 
         # Mark outbox committed

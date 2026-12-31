@@ -2,13 +2,12 @@
 
 import hashlib
 import json
-import os
 import platform
 import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 
 class EvidenceBundleGenerator:
@@ -23,7 +22,7 @@ class EvidenceBundleGenerator:
         (self.artifacts_dir / "traces").mkdir(exist_ok=True)
         (self.artifacts_dir / "reports").mkdir(exist_ok=True)
 
-    def get_git_info(self) -> Dict[str, str]:
+    def get_git_info(self) -> dict[str, str]:
         """Retrieve git commit and branch info."""
         try:
             head = subprocess.check_output(
@@ -44,7 +43,7 @@ class EvidenceBundleGenerator:
                 hasher.update(chunk)
         return hasher.hexdigest()
 
-    def build_system_info(self) -> Dict[str, Any]:
+    def build_system_info(self) -> dict[str, Any]:
         """Capture deterministic execution environment metadata."""
         return {
             "os": platform.system(),
@@ -59,10 +58,10 @@ class EvidenceBundleGenerator:
 
     def bundle_evidence(
         self,
-        test_summary: Dict[str, Any],
-        benchmark_results: Dict[str, Any],
-        fault_results: Dict[str, Any],
-        gate_evaluations: Dict[str, Any],
+        test_summary: dict[str, Any],
+        benchmark_results: dict[str, Any],
+        fault_results: dict[str, Any],
+        gate_evaluations: dict[str, Any],
     ) -> Path:
         """Serialize complete machine-readable verification evidence bundle."""
         git_info = self.get_git_info()

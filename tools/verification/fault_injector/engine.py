@@ -3,16 +3,15 @@ Phase 8 Controlled Fault Injection Engine (F01 - F30).
 Executes bounded, safe, reproducible fault injection tests with automatic recovery.
 """
 
-from dataclasses import dataclass
-from enum import Enum
-import os
 import shutil
 import sqlite3
 import sys
 import tempfile
 import time
+from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 
 _ROOT = Path(__file__).resolve().parent.parent.parent.parent
 for _p in [
@@ -28,7 +27,7 @@ for _p in [
         sys.path.insert(0, str(_p))
 
 
-class FaultStatus(str, Enum):
+class FaultStatus(StrEnum):
     PASS = "PASS"
     FAIL = "FAIL"
     BLOCKED = "BLOCKED"
@@ -47,13 +46,13 @@ class FaultResult:
     status: FaultStatus
     residual_risk: str
     execution_time_seconds: float
-    evidence: Dict[str, Any]
+    evidence: dict[str, Any]
 
 
 class FaultInjectionEngine:
     """Executes F01 through F30 fault injection scenarios safely."""
 
-    def __init__(self, workspace_root: Optional[Path] = None) -> None:
+    def __init__(self, workspace_root: Path | None = None) -> None:
         self.workspace_root = workspace_root or Path.cwd()
         self.temp_dir = Path(tempfile.mkdtemp(prefix="fcs_fault_sandbox_"))
 
@@ -94,6 +93,7 @@ class FaultInjectionEngine:
         """F02: Stream adapter capacity overflow."""
         t0 = time.perf_counter()
         from datetime import UTC, datetime
+
         from adapters.base import SinkCapacityExceeded
         from adapters.memory.sink import MemoryStreamSink
         from packages.contracts.flow_event import FlowEvent
@@ -136,6 +136,7 @@ class FaultInjectionEngine:
         """F03: Event replay duplication."""
         t0 = time.perf_counter()
         from datetime import UTC, datetime
+
         from adapters.memory.sink import MemoryStreamSink
         from packages.contracts.flow_event import FlowEvent
         sink = MemoryStreamSink(max_capacity=100)
@@ -424,8 +425,8 @@ class FaultInjectionEngine:
     def run_fault_f11_outbox_relay_restart(self) -> FaultResult:
         """F11: Outbox relay restart during pending commit."""
         t0 = time.perf_counter()
-        from fcs_governance.fabric.outbox import AuditOutboxRelay
         from fcs_governance.fabric.ledger_mock import MockFabricLedger
+        from fcs_governance.fabric.outbox import AuditOutboxRelay
         outbox_db = str(self.temp_dir / "f11_outbox.db")
         ledger_db = str(self.temp_dir / "f11_ledger.db")
 
@@ -484,7 +485,6 @@ class FaultInjectionEngine:
     def run_fault_f13_backend_api_restart(self) -> FaultResult:
         """F13: Backend API restart and state persistence."""
         t0 = time.perf_counter()
-        from fcs_api.database import init_db, get_connection
         db_file = self.temp_dir / "f13_test.db"
         # Create database and seed 1 incident
         conn = sqlite3.connect(db_file)
@@ -588,7 +588,6 @@ class FaultInjectionEngine:
     def run_fault_f17_secagg_quorum_loss(self) -> FaultResult:
         """F17: SecAgg+ quorum loss (3 drop, 4 survive)."""
         t0 = time.perf_counter()
-        total_clients = 7
         surviving_clients = 4
         quorum_required = 5
         has_quorum = surviving_clients >= quorum_required
@@ -641,9 +640,9 @@ class FaultInjectionEngine:
     def run_fault_f19_ledger_outage(self) -> FaultResult:
         """F19: Ledger network outage with threat detection continuity."""
         t0 = time.perf_counter()
-        from fcs_governance.fabric.recovery import GovernanceHealth, LedgerOutageManager
         from fcs_governance.fabric.ledger_mock import MockFabricLedger
         from fcs_governance.fabric.outbox import AuditOutboxRelay
+        from fcs_governance.fabric.recovery import GovernanceHealth, LedgerOutageManager
         from fcs_governance.workflow.integration import FCSHMDGovernanceAdapter
 
         ledger = MockFabricLedger(db_path=str(self.temp_dir / "f19_ledger.db"))
@@ -683,8 +682,11 @@ class FaultInjectionEngine:
     def run_fault_f20_invalid_fabric_transaction(self) -> FaultResult:
         """F20: Invalid Fabric transaction rejection."""
         t0 = time.perf_counter()
-        from fcs_governance.fabric.endorsement import EndorsementPolicyEvaluator, EndorsementPolicyError
         from fcs_governance.contracts.models import EndorsementRecord, GovernanceOrg
+        from fcs_governance.fabric.endorsement import (
+            EndorsementPolicyError,
+            EndorsementPolicyEvaluator,
+        )
 
         # Endorsements from only 2 orgs (requires 3 of 4)
         insufficient_endorsements = [
@@ -716,9 +718,9 @@ class FaultInjectionEngine:
     def run_fault_f21_signing_key_revocation(self) -> FaultResult:
         """F21: Signing key revocation in trust store."""
         t0 = time.perf_counter()
-        from fcs_governance.crypto.trust_store import TrustStore, KeyStatus
         from fcs_governance.contracts.manifest import SignatureAlgorithm
         from fcs_governance.crypto.conventional import ConventionalSigner
+        from fcs_governance.crypto.trust_store import TrustStore
         store = TrustStore()
         sk, pk = ConventionalSigner.generate_keypair()
         pk_hex = ConventionalSigner.public_key_to_hex(pk)
@@ -747,11 +749,11 @@ class FaultInjectionEngine:
     def run_fault_f22_invalid_model_promotion(self) -> FaultResult:
         """F22: Attempt to promote unapproved candidate."""
         t0 = time.perf_counter()
+        from fcs_governance.contracts.models import ReleaseRecord
         from fcs_governance.contracts.state import ReleaseState
         from fcs_governance.fabric.ledger_mock import MockFabricLedger
         from fcs_governance.fabric.outbox import AuditOutboxRelay
         from fcs_governance.workflow.rollback import ModelRollbackEngine, RollbackSecurityError
-        from fcs_governance.contracts.models import ReleaseRecord
         ledger = MockFabricLedger(db_path=str(self.temp_dir / "f22_ledger.db"))
         outbox = AuditOutboxRelay(db_path=str(self.temp_dir / "f22_outbox.db"), ledger=ledger)
         engine = ModelRollbackEngine(ledger=ledger, outbox=outbox)
@@ -801,7 +803,6 @@ class FaultInjectionEngine:
     def run_fault_f23_firewall_simulator_unavailable(self) -> FaultResult:
         """F23: Firewall simulator unavailable during action."""
         t0 = time.perf_counter()
-        from fcs_api.response.policy import ResponsePolicyEngine
         from fcs_api.config import settings
         # Safety invariant: AUTO mode must be strictly disabled
         auto_disabled = (settings.auto_response_enabled is False and settings.response_mode == "MANUAL")
@@ -825,6 +826,7 @@ class FaultInjectionEngine:
         """F24: Firewall simulator TTL expiration handling."""
         t0 = time.perf_counter()
         from datetime import UTC, datetime
+
         from fcs_api.database import get_db, init_db
         from fcs_api.firewall.simulator import FirewallSimulator
         init_db()
@@ -852,7 +854,7 @@ class FaultInjectionEngine:
                 (action_id, "inc_f24", tenant_id, "usr_test", now_str, "TEMPORARY_BLOCK", "198.51.100.99", "EDGE_FIREWALL", 1, "PENDING", f"idem_{action_id}", now_str),
             )
 
-        res = FirewallSimulator.apply_rule(
+        FirewallSimulator.apply_rule(
             action_id=action_id,
             tenant_id=tenant_id,
             target="198.51.100.99",
@@ -1063,7 +1065,7 @@ class FaultInjectionEngine:
             evidence={"restored_rows": rows},
         )
 
-    def run_all_faults(self) -> List[FaultResult]:
+    def run_all_faults(self) -> list[FaultResult]:
         """Execute all faults F01 through F30 and collect results."""
         fault_methods = [
             self.run_fault_f01_collector_crash,
@@ -1104,7 +1106,7 @@ class FaultInjectionEngine:
             results.append(res)
         return results
 
-    def run_all(self) -> Dict[str, Any]:
+    def run_all(self) -> dict[str, Any]:
         """Execute all faults F01–F30 and return aggregated summary."""
         results = self.run_all_faults()
         total = len(results)

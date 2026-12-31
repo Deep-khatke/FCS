@@ -2,9 +2,9 @@
 
 import logging
 import random
-from datetime import UTC, datetime
 from typing import Any
-from pydantic import BaseModel, Field
+
+from pydantic import BaseModel
 
 logger = logging.getLogger("fcs_pilot.rural_degradation")
 

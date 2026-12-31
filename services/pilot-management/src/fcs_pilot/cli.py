@@ -1,18 +1,12 @@
 """Command Line Interface for FCS Phase 9 Pilot Management."""
 
 import argparse
-import json
 import sys
-from pathlib import Path
 
-from .exporter_compatibility.checker import ExporterCompatibilityChecker
 from .exporter_compatibility.feature_parity import FeatureParityValidator
 from .exporter_compatibility.registry import ExporterCapabilityRegistry
-from .metrics.false_alert_meter import FalseAlertMeter
-from .metrics.model_evaluator import RealisticModelEvaluator
 from .onboarding.models import EnvironmentMode, NetworkScope, OnboardingStatus, PilotProfile
 from .onboarding.state_machine import OnboardingStateMachine
-from .operations.rural_degradation import RuralNetworkSimulator
 from .readiness.gates_evaluator import PilotReadinessEvaluator
 from .shadow_monitoring.engine import ShadowMonitoringEngine
 from .shadow_monitoring.seven_day_evaluator import SevenDayEvaluator
@@ -26,25 +20,25 @@ def main() -> int:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # status
-    p_status = subparsers.add_parser("status", help="Display Phase 9 operational status and invariants")
+    subparsers.add_parser("status", help="Display Phase 9 operational status and invariants")
 
     # onboard
-    p_onboard = subparsers.add_parser("onboard", help="List and inspect ISP pilot onboarding profiles")
+    subparsers.add_parser("onboard", help="List and inspect ISP pilot onboarding profiles")
 
     # exporters
-    p_exp = subparsers.add_parser("exporters", help="List exporter registry profiles and test compatibility")
+    subparsers.add_parser("exporters", help="List exporter registry profiles and test compatibility")
 
     # parity
-    p_parity = subparsers.add_parser("parity", help="Verify FeatureSpec v1.2 parity across router exporters")
+    subparsers.add_parser("parity", help="Verify FeatureSpec v1.2 parity across router exporters")
 
     # shadow
-    p_shadow = subparsers.add_parser("shadow", help="Run server-enforced shadow detection demonstration")
+    subparsers.add_parser("shadow", help="Run server-enforced shadow detection demonstration")
 
     # seven-day
-    p_seven = subparsers.add_parser("seven-day", help="Run 7-day shadow evaluation scenario")
+    subparsers.add_parser("seven-day", help="Run 7-day shadow evaluation scenario")
 
     # readiness
-    p_ready = subparsers.add_parser("readiness", help="Evaluate all 23 readiness gates and produce verdict")
+    subparsers.add_parser("readiness", help="Evaluate all 23 readiness gates and produce verdict")
 
     args = parser.parse_args()
 
@@ -93,7 +87,7 @@ def main() -> int:
     elif args.command == "exporters":
         profiles = ExporterCapabilityRegistry.list_all()
         print(f"Registered Exporter Families ({len(profiles)}):")
-        for k, p in profiles.items():
+        for _k, p in profiles.items():
             print(f" - {p.vendor} {p.device_family} ({'/'.join(p.supported_protocols)}): {len(p.supported_fields)} fields")
         return 0
 

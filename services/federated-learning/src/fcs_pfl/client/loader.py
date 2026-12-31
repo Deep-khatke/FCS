@@ -6,7 +6,7 @@ import hashlib
 import json
 import logging
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 import polars as pl
@@ -15,7 +15,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 logger = logging.getLogger(__name__)
 
-DEPLOYABLE_FEATURES: List[str] = [
+DEPLOYABLE_FEATURES: list[str] = [
     "L4_SRC_PORT",
     "L4_DST_PORT",
     "PROTOCOL",
@@ -50,7 +50,7 @@ class TenantPartitionLoader:
 
     def __init__(
         self,
-        participant_id: Optional[str] = None,
+        participant_id: str | None = None,
         partition_name: str = "iid",
         base_dir: Path | str = "data/processed/partitions",
         preprocessor_state_path: Path | str = "data/processed/preprocessor_state.json",
@@ -59,7 +59,7 @@ class TenantPartitionLoader:
         self.partition_name = partition_name
         self.base_dir = Path(base_dir)
         self.preprocessor_state_path = Path(preprocessor_state_path)
-        self._scaler_state: Optional[Dict[str, Any]] = None
+        self._scaler_state: dict[str, Any] | None = None
         self._load_preprocessor_state()
 
     def _load_preprocessor_state(self) -> None:
@@ -69,7 +69,7 @@ class TenantPartitionLoader:
             except Exception:
                 self._scaler_state = None
 
-    def verify_partition_integrity(self, client_id: Optional[str] = None, regime: Optional[str] = None) -> bool:
+    def verify_partition_integrity(self, client_id: str | None = None, regime: str | None = None) -> bool:
         """Verify partition file checksum against partition_manifest.json."""
         cid = client_id or self.participant_id or "isp_01"
         reg = regime or self.partition_name
@@ -99,9 +99,9 @@ class TenantPartitionLoader:
 
     def load_tensors(
         self,
-        client_id: Optional[str] = None,
-        regime: Optional[str] = None,
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        client_id: str | None = None,
+        regime: str | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         """Loads X and y tensors for the specified client and partition."""
         cid = client_id or self.participant_id or "isp_01"
         reg = regime or self.partition_name
@@ -121,7 +121,7 @@ class TenantPartitionLoader:
         if self._scaler_state:
             norm_stats = self._scaler_state.get("normalization", {}) or self._scaler_state.get("scale_center", {})
 
-        features_list: List[np.ndarray] = []
+        features_list: list[np.ndarray] = []
         for feat in DEPLOYABLE_FEATURES:
             if feat in df.columns:
                 col_data = df[feat].to_numpy().astype(np.float32)
@@ -152,20 +152,20 @@ class TenantPartitionLoader:
             y_arr = df["Attack"].to_numpy().astype(np.int64)
         elif "label" in df.columns:
             raw_labels = df["label"].to_list()
-            y_arr = np.array([0 if str(l).lower() in ("benign", "0") else 1 for l in raw_labels], dtype=np.int64)
+            y_arr = np.array([0 if str(lbl).lower() in ("benign", "0") else 1 for lbl in raw_labels], dtype=np.int64)
         else:
             y_arr = np.zeros(len(df), dtype=np.int64)
 
         return torch.tensor(x_arr, dtype=torch.float32), torch.tensor(y_arr, dtype=torch.long)
 
-    def load_train_tensors(self, val_ratio: float = 0.2) -> Tuple[torch.Tensor, torch.Tensor]:
+    def load_train_tensors(self, val_ratio: float = 0.2) -> tuple[torch.Tensor, torch.Tensor]:
         """Load training split (e.g. first 80%) for local client training."""
         x, y = self.load_tensors()
         n = len(x)
         split_idx = int(n * (1.0 - val_ratio))
         return x[:split_idx], y[:split_idx]
 
-    def load_val_tensors(self, val_ratio: float = 0.2) -> Tuple[torch.Tensor, torch.Tensor]:
+    def load_val_tensors(self, val_ratio: float = 0.2) -> tuple[torch.Tensor, torch.Tensor]:
         """Load validation split (e.g. last 20%) for local client evaluation."""
         x, y = self.load_tensors()
         n = len(x)
@@ -178,7 +178,7 @@ class TenantPartitionLoader:
         regime: str = "iid",
         batch_size: int = 32,
         shuffle: bool = True,
-    ) -> Tuple[DataLoader, int]:
+    ) -> tuple[DataLoader, int]:
         """Loads client partition into a PyTorch DataLoader."""
         x, y = self.load_tensors(client_id=client_id, regime=regime)
         dataset = TensorDataset(x, y)

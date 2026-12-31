@@ -1,8 +1,7 @@
 """Phase 11: Cross-Tenant Isolation Matrix Across 7 Simulated ISP Tenants."""
 
-from fastapi.testclient import TestClient
 import pytest
-
+from fastapi.testclient import TestClient
 from fcs_api.app import app
 from fcs_api.database import init_db, seed_demo_data
 

@@ -1,15 +1,15 @@
 """Configuration and settings for FCS Platform (Phases 4-11 Hardened)."""
 
-from enum import Enum
 import os
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field
 import yaml
+from pydantic import BaseModel, Field
 
 
-class EnvironmentProfile(str, Enum):
+class EnvironmentProfile(StrEnum):
     DEVELOPMENT = "DEVELOPMENT"
     INTEGRATION = "INTEGRATION"
     STAGING_REFERENCE = "STAGING_REFERENCE"
@@ -106,7 +106,7 @@ class Settings(BaseModel):
 
         if yaml_path.exists():
             try:
-                with open(yaml_path, "r", encoding="utf-8") as f:
+                with open(yaml_path, encoding="utf-8") as f:
                     cfg = yaml.safe_load(f) or {}
                 sec = cfg.get("security", {})
                 if "allow_demo_credentials" in sec:

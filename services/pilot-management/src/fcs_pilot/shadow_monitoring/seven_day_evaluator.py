@@ -4,7 +4,7 @@ import json
 import logging
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger("fcs_pilot.seven_day")

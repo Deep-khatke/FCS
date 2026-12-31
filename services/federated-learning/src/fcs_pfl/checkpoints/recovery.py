@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 from fcs_pfl.checkpoints.manager import CheckpointManager
 from fcs_pfl.models.mlp import TabularMLPNet
@@ -19,14 +19,14 @@ logger = logging.getLogger(__name__)
 class RecoveryManager:
     """Manages coordinator and round crash recovery."""
 
-    def __init__(self, checkpoint_manager: Optional[CheckpointManager] = None) -> None:
+    def __init__(self, checkpoint_manager: CheckpointManager | None = None) -> None:
         self.checkpoint_manager = checkpoint_manager or CheckpointManager()
 
     def recover_job_state(
         self,
         job_id: str,
         model: TabularMLPNet,
-    ) -> Tuple[bool, Optional[str], Optional[Dict[str, Any]]]:
+    ) -> tuple[bool, str | None, dict[str, Any] | None]:
         """Attempt to restore the most recent valid checkpoint for a job.
 
         Returns (recovered_flag, last_round_id, metadata).

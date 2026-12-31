@@ -7,7 +7,7 @@ FCS Architecture v1.2 | Zero-Cost Invariant: ₹0 / $0
 from __future__ import annotations
 
 import hashlib
-from typing import Tuple
+
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
@@ -17,7 +17,7 @@ class ConventionalSigner:
     """Manages ECDSA P-256 key generation, signing, and verification with SHA-384."""
 
     @staticmethod
-    def generate_keypair() -> Tuple[ec.EllipticCurvePrivateKey, ec.EllipticCurvePublicKey]:
+    def generate_keypair() -> tuple[ec.EllipticCurvePrivateKey, ec.EllipticCurvePublicKey]:
         """Generate a fresh ephemeral or development ECDSA P-256 keypair."""
         private_key = ec.generate_private_key(ec.SECP256R1())
         public_key = private_key.public_key()

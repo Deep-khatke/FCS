@@ -2,9 +2,9 @@
 
 import sqlite3
 import time
+
 import pytest
-from pathlib import Path
-from fcs_api.database import init_db, seed_demo_data, get_db
+from fcs_api.database import seed_demo_data
 
 
 @pytest.fixture

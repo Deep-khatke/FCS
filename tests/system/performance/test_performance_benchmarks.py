@@ -1,6 +1,5 @@
 """Performance and Capacity Benchmarking Test Suite for Phase 8 (Profiles P0–P4)."""
 
-import pytest
 from tools.verification.metrics_collector.collector import PerformanceMetricsCollector
 
 

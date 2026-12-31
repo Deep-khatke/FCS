@@ -7,14 +7,11 @@ aggregation, and aggregate parameter validation.
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 import flwr as fl
 import numpy as np
 from flwr.common import (
-    EvaluateIns,
-    EvaluateRes,
-    FitIns,
     FitRes,
     Metrics,
     MetricsAggregationFn,
@@ -29,13 +26,12 @@ from flwr.server.client_proxy import ClientProxy
 logger = logging.getLogger(__name__)
 
 
-def aggregate_metrics(metrics: List[Tuple[int, Metrics]]) -> Metrics:
+def aggregate_metrics(metrics: list[tuple[int, Metrics]]) -> Metrics:
     """Aggregate per-client evaluation/training metrics."""
     if not metrics:
         return {}
 
-    total_examples = sum(num_examples for num_examples, _ in metrics)
-    aggregated: Dict[str, Scalar] = {}
+    aggregated: dict[str, Scalar] = {}
 
     keys = set()
     for _, m in metrics:
@@ -55,7 +51,7 @@ def aggregate_metrics(metrics: List[Tuple[int, Metrics]]) -> Metrics:
                 aggregated[f"max_{key}"] = float(np.max(values))
             else:
                 # Weighted average for utility metrics
-                weighted_avg = sum(v * w for v, w in zip(values, weights)) / max(sum(weights), 1)
+                weighted_avg = sum(v * w for v, w in zip(values, weights, strict=False)) / max(sum(weights), 1)
                 aggregated[key] = float(weighted_avg)
 
     return aggregated
@@ -72,9 +68,9 @@ class FCSFedAvgStrategy(fl.server.strategy.FedAvg):
         min_evaluate_clients: int = 5,
         min_available_clients: int = 7,
         equal_isp_weighting: bool = True,
-        initial_parameters: Optional[Parameters] = None,
-        fit_metrics_aggregation_fn: Optional[MetricsAggregationFn] = None,
-        evaluate_metrics_aggregation_fn: Optional[MetricsAggregationFn] = None,
+        initial_parameters: Parameters | None = None,
+        fit_metrics_aggregation_fn: MetricsAggregationFn | None = None,
+        evaluate_metrics_aggregation_fn: MetricsAggregationFn | None = None,
     ) -> None:
         super().__init__(
             fraction_fit=fraction_fit,
@@ -87,14 +83,14 @@ class FCSFedAvgStrategy(fl.server.strategy.FedAvg):
             evaluate_metrics_aggregation_fn=evaluate_metrics_aggregation_fn or aggregate_metrics,
         )
         self.equal_isp_weighting = equal_isp_weighting
-        self.round_history: List[Dict[str, Any]] = []
+        self.round_history: list[dict[str, Any]] = []
 
     def aggregate_fit(
         self,
         server_round: int,
-        results: List[Tuple[ClientProxy, FitRes]],
-        failures: List[Union[Tuple[ClientProxy, FitRes], BaseException]],
-    ) -> Tuple[Optional[Parameters], Dict[str, Scalar]]:
+        results: list[tuple[ClientProxy, FitRes]],
+        failures: list[tuple[ClientProxy, FitRes] | BaseException],
+    ) -> tuple[Parameters | None, dict[str, Scalar]]:
         """Aggregate fit results using either equal ISP weighting or sample-count weighting."""
         if not results:
             logger.warning("[Round %d] No client fit results to aggregate", server_round)
@@ -116,7 +112,7 @@ class FCSFedAvgStrategy(fl.server.strategy.FedAvg):
 
         if self.equal_isp_weighting:
             # Equal weighting: each participating ISP contributes exactly 1 / N to the aggregate
-            weights_results: List[Tuple[NDArrays, int]] = []
+            weights_results: list[tuple[NDArrays, int]] = []
             for _, fit_res in results:
                 ndarrays = parameters_to_ndarrays(fit_res.parameters)
                 weights_results.append((ndarrays, 1))
@@ -139,7 +135,7 @@ class FCSFedAvgStrategy(fl.server.strategy.FedAvg):
         parameters_aggregated = ndarrays_to_parameters(aggregated_ndarrays)
 
         # Aggregate metrics
-        metrics_aggregated: Dict[str, Scalar] = {}
+        metrics_aggregated: dict[str, Scalar] = {}
         if self.fit_metrics_aggregation_fn:
             fit_metrics = [(res.num_examples, res.metrics) for _, res in results]
             metrics_aggregated = self.fit_metrics_aggregation_fn(fit_metrics)
@@ -156,7 +152,7 @@ class FCSFedAvgStrategy(fl.server.strategy.FedAvg):
 
         return parameters_aggregated, metrics_aggregated
 
-    def _aggregate_equal(self, results: List[Tuple[NDArrays, int]]) -> NDArrays:
+    def _aggregate_equal(self, results: list[tuple[NDArrays, int]]) -> NDArrays:
         """Compute the unweighted (equal) arithmetic average of client weight tensors."""
         num_clients = len(results)
         # Initialize accumulated tensors with zeros

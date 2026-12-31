@@ -4,10 +4,10 @@ Collects throughput, p50/p95/p99 latencies, CPU and memory utilization, queue la
 FCS Architecture v1.2 | Zero-Cost Invariant: ₹0 / $0
 """
 
-from dataclasses import dataclass, field
-import os
 import time
-from typing import Any, Dict, List, Optional
+from dataclasses import dataclass, field
+from typing import Any
+
 import numpy as np
 
 
@@ -26,14 +26,14 @@ class PerformanceBenchmarkResult:
     error_rate_percent: float
     target_met: bool
     measurement_boundary: str
-    details: Dict[str, Any] = field(default_factory=dict)
+    details: dict[str, Any] = field(default_factory=dict)
 
 
 class SystemMetricsCollector:
     """Collects and analyzes system benchmark metrics across Profiles P0 - P4."""
 
     def __init__(self) -> None:
-        self.latencies_ms: List[float] = []
+        self.latencies_ms: list[float] = []
         self.dropped_count: int = 0
         self.error_count: int = 0
 
@@ -120,7 +120,7 @@ class SystemMetricsCollector:
         res.p95_latency_ms = res.latency_p95_ms
         return res
 
-    def run_all_profiles(self) -> Dict[str, Any]:
+    def run_all_profiles(self) -> dict[str, Any]:
         """Run all five performance profiles P0–P4."""
         def workload(col: SystemMetricsCollector, n: int) -> None:
             for _ in range(min(n, 1000)):

@@ -8,14 +8,15 @@ Architecture Version: 1.2.0 | Zero-Cost Invariant: ₹0 / $0
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field, field_validator
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
+
 import rfc8785
+from pydantic import BaseModel, Field
 
 
-class SignatureAlgorithm(str, Enum):
+class SignatureAlgorithm(StrEnum):
     """Approved signature algorithm identifiers."""
     ECDSA_P256_SHA384 = "ECDSA_P256_SHA384"
     ML_DSA_65 = "ML_DSA_65"  # NIST FIPS 204 Parameter Set
@@ -37,7 +38,7 @@ class CanonicalManifestBody(BaseModel):
     model_lineage_reference: str = Field(description="Reference to base candidate manifest or parent release")
     evaluation_reference: str = Field(description="Hash or reference to verified evaluation report")
     policy_reference: str = Field(default="GOVERNANCE_POLICY_V1_2", description="Governing policy identifier")
-    allowed_algorithms: List[str] = Field(
+    allowed_algorithms: list[str] = Field(
         default=["ECDSA_P256_SHA384", "ML_DSA_65"],
         description="Dual signature algorithm requirements"
     )
@@ -65,7 +66,7 @@ class SignatureBlock(BaseModel):
     key_id: str = Field(description="Identifier or fingerprint of signing key")
     public_key_hex: str = Field(description="Hex-encoded public key bytes")
     signature_hex: str = Field(description="Hex-encoded cryptographic signature")
-    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 class DualSignedReleaseManifest(BaseModel):
@@ -81,11 +82,11 @@ class DualSignedReleaseManifest(BaseModel):
     post_quantum_signature: SignatureBlock = Field(
         description="ML-DSA-65 (NIST FIPS 204) signature block"
     )
-    consortium_endorsements: List[Dict[str, Any]] = Field(
+    consortium_endorsements: list[dict[str, Any]] = Field(
         default_factory=list,
         description="Hyperledger Fabric 3-of-4 organization endorsement signatures"
     )
-    ledger_commitment_reference: Optional[str] = Field(
+    ledger_commitment_reference: str | None = Field(
         default=None,
         description="Fabric transaction ID committing this release to the ledger"
     )

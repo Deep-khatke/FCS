@@ -1,8 +1,8 @@
 """False-alert rate and analyst workload meter for FCS Phase 9."""
 
 import math
-from typing import Any
-from pydantic import BaseModel, Field
+
+from pydantic import BaseModel
 
 from ..analyst_feedback.feedback_manager import AnalystFeedbackManager, IncidentDisposition
 

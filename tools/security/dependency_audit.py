@@ -7,11 +7,11 @@ Audits Python, Node.js, and Go dependencies for:
 3. Known vulnerability patterns and insecure dependencies.
 """
 
-from dataclasses import asdict, dataclass
 import importlib.metadata
 import json
-from pathlib import Path
 import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parents[2]

@@ -2,12 +2,8 @@
 
 from datetime import UTC, datetime
 from typing import Any
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, Field
 
-from ..auth.dependencies import get_current_user, require_role, verify_tenant_boundary
-from ..database import get_db
-
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fcs_pilot.analyst_feedback.feedback_manager import (
     AnalystFeedbackManager,
     IncidentDisposition,
@@ -28,9 +24,10 @@ from fcs_pilot.operations.escalation import IncidentEscalationManager
 from fcs_pilot.operations.health_monitor import OperationalHealthMonitor
 from fcs_pilot.readiness.gates_evaluator import PilotReadinessEvaluator
 from fcs_pilot.response_validation.safety_validator import ResponseSafetyValidator
-from fcs_pilot.retention.retention_manager import DataRetentionManager
-from fcs_pilot.shadow_monitoring.engine import ShadowMonitoringEngine
 from fcs_pilot.shadow_monitoring.seven_day_evaluator import SevenDayEvaluator
+from pydantic import BaseModel, Field
+
+from ..auth.dependencies import get_current_user, require_role, verify_tenant_boundary
 
 router = APIRouter(prefix="/v1/pilot", tags=["ISP Pilot Operations"])
 dev_router = APIRouter(prefix="/v1/dev/pilot", tags=["ISP Pilot Dev Controls"])
@@ -229,7 +226,6 @@ def get_shadow_metrics(
     target_tenant_id = tenant_id or user.get("tenant_id") or "rural-isp-alpha"
     verify_tenant_boundary(user, target_tenant_id)
 
-    engine = ShadowMonitoringEngine(target_tenant_id, shadow_mode_enabled=True)
     return {
         "tenant_id": target_tenant_id,
         "shadow_mode_active": True,
@@ -287,7 +283,7 @@ def get_safety_status(
         "response_mode": "MANUAL_ONLY",
         "auto_response_enabled": False,
         "protected_targets_count": len(_safety_validator.protected_targets),
-        "protected_targets_sample": list(sorted(_safety_validator.protected_targets))[:8],
+        "protected_targets_sample": sorted(_safety_validator.protected_targets)[:8],
         "active_simulated_rules_count": len(_safety_validator.get_active_simulated_rules()),
         "action_journal_entries": len(_safety_validator.get_action_journal()),
         "execution_engine": "FIREWALL_SIMULATOR_DEFAULT",

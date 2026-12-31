@@ -176,9 +176,9 @@ def get_telemetry_coverage(
         # Get count of flow events per exporter for this tenant
         flow_counts = conn.execute(
             """
-            SELECT exporter_id, COUNT(*) as count 
-            FROM flow_events 
-            WHERE tenant_id = ? 
+            SELECT exporter_id, COUNT(*) as count
+            FROM flow_events
+            WHERE tenant_id = ?
             GROUP BY exporter_id
             """,
             (target_tenant_id,),

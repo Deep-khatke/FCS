@@ -7,7 +7,7 @@ FCS Architecture v1.2 | Phase 7 Consortium Governance.
 from __future__ import annotations
 
 import uuid
-from typing import Dict, List, Optional
+
 from ..contracts.models import ApprovalRecord, ApprovalRole, GovernanceOrg, ReleaseRecord
 from ..contracts.state import ReleaseState, validate_release_transition
 
@@ -26,7 +26,7 @@ class ReleaseApprovalEngine:
         reviewer_identity: str,
         reviewer_role: ApprovalRole,
         governing_org: GovernanceOrg,
-        author_identity: Optional[str] = None,
+        author_identity: str | None = None,
         comments: str = "",
     ) -> ApprovalRecord:
         """

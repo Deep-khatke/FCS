@@ -1,15 +1,15 @@
 """Authentication service: password hashing, verification, rate limiting, and JWT issuance."""
 
-from collections.abc import Generator
-from contextlib import contextmanager
-from datetime import UTC, datetime, timedelta
 import hashlib
 import hmac
 import secrets
 import sqlite3
 import time
-from typing import Any
 import uuid
+from collections.abc import Generator
+from contextlib import contextmanager
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import jwt
 

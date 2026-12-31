@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import json
 import logging
 import sqlite3
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from fcs_pfl.contracts.manifests import PrivacyReceipt
 
@@ -119,7 +118,7 @@ class PrivacyAccountant:
                 (tenant_id, self.epsilon_max, self.delta_max, datetime.now(UTC).isoformat()),
             )
 
-    def get_status(self, tenant_id: Optional[str] = None) -> Dict[str, Any]:
+    def get_status(self, tenant_id: str | None = None) -> dict[str, Any]:
         """Query current cumulative spend and remaining budget for a tenant."""
         tid = tenant_id or self.tenant_id
         self._ensure_tenant(tid)
@@ -155,7 +154,7 @@ class PrivacyAccountant:
                 "current_status": row["current_status"],
             }
 
-    def can_train(self, participant_id: Optional[str] = None, estimated_epsilon: float = 0.5) -> Tuple[bool, float]:
+    def can_train(self, participant_id: str | None = None, estimated_epsilon: float = 0.5) -> tuple[bool, float]:
         """Check if tenant has sufficient privacy budget remaining. Returns (can_train, remaining_epsilon)."""
         tid = participant_id or self.tenant_id
         status = self.get_status(tid)
@@ -169,10 +168,10 @@ class PrivacyAccountant:
         round_id: str = "round_1",
         estimated_epsilon: float = 0.5,
         target_delta: float = 1e-5,
-        participant_id: Optional[str] = None,
-        job_id: Optional[str] = None,
-        reserved_epsilon: Optional[float] = None,
-        reserved_delta: Optional[float] = None,
+        participant_id: str | None = None,
+        job_id: str | None = None,
+        reserved_epsilon: float | None = None,
+        reserved_delta: float | None = None,
     ) -> str:
         """Durable reservation of estimated budget before launching local DP-SGD training."""
         tid = participant_id or self.tenant_id
@@ -212,7 +211,7 @@ class PrivacyAccountant:
         sample_rate: float = 0.05,
         steps_executed: int = 10,
         round_id: str = "round_1",
-        participant_id: Optional[str] = None,
+        participant_id: str | None = None,
     ) -> PrivacyReceipt:
         """Commit spend and persist PrivacyReceipt audit record.
 
@@ -347,7 +346,7 @@ class PrivacyAccountant:
             steps_executed=steps_executed,
         )
 
-    def get_receipts(self, tenant_id: Optional[str] = None) -> List[PrivacyReceipt]:
+    def get_receipts(self, tenant_id: str | None = None) -> list[PrivacyReceipt]:
         """Fetch all audit receipts for a tenant."""
         tid = tenant_id or self.tenant_id
         with self._get_connection() as conn:
@@ -376,7 +375,7 @@ class PrivacyAccountant:
                 )
             return receipts
 
-    def get_all_tenant_statuses(self) -> Dict[str, Dict[str, Any]]:
+    def get_all_tenant_statuses(self) -> dict[str, dict[str, Any]]:
         """Fetch privacy status for all known participants."""
         with self._get_connection() as conn:
             rows = conn.execute("SELECT * FROM tenant_privacy_state").fetchall()

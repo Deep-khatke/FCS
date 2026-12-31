@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 import polars as pl
@@ -45,12 +45,12 @@ class FederatedModelEvaluator:
         self.preprocessor_path = Path(preprocessor_path)
 
         # Load preprocessor state
-        with open(self.preprocessor_path, "r", encoding="utf-8") as f:
+        with open(self.preprocessor_path, encoding="utf-8") as f:
             self.preprocessor = json.load(f)
 
-        self._cached_test_data: Optional[Tuple[torch.Tensor, torch.Tensor]] = None
+        self._cached_test_data: tuple[torch.Tensor, torch.Tensor] | None = None
 
-    def _load_global_test_data(self) -> Tuple[torch.Tensor, torch.Tensor]:
+    def _load_global_test_data(self) -> tuple[torch.Tensor, torch.Tensor]:
         """Load and normalize the global holdout test dataset."""
         if self._cached_test_data is None:
             if not self.test_split_path.exists():
@@ -92,7 +92,7 @@ class FederatedModelEvaluator:
         self,
         model: TabularMLPNet,
         batch_size: int = 256,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Evaluate model on the global holdout test set."""
         x_tensor, y_tensor = self._load_global_test_data()
         dataset = TensorDataset(x_tensor, y_tensor)
@@ -156,11 +156,11 @@ class FederatedModelEvaluator:
         self,
         model: TabularMLPNet,
         partition_name: str = "iid",
-        participants: Optional[List[str]] = None,
-    ) -> Dict[str, Dict[str, float]]:
+        participants: list[str] | None = None,
+    ) -> dict[str, dict[str, float]]:
         """Evaluate model across each ISP tenant's validation partition."""
         p_list = participants or [f"isp_{i:02d}" for i in range(1, 8)]
-        results: Dict[str, Dict[str, float]] = {}
+        results: dict[str, dict[str, float]] = {}
 
         model.eval()
         for pid in p_list:
@@ -198,8 +198,8 @@ class FederatedModelEvaluator:
 
     def compute_fairness_summary(
         self,
-        per_tenant_metrics: Dict[str, Dict[str, float]],
-    ) -> Dict[str, float]:
+        per_tenant_metrics: dict[str, dict[str, float]],
+    ) -> dict[str, float]:
         """Compute worst-client performance, mean, and variance across tenants."""
         f1_scores = [m["f1"] for m in per_tenant_metrics.values()]
         rec_scores = [m["recall"] for m in per_tenant_metrics.values()]

@@ -12,8 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import uuid
-from datetime import datetime, timezone
-from typing import Dict, List, Optional
+from datetime import UTC, datetime
 
 from ..contracts.models import (
     EndorsementRecord,
@@ -46,11 +45,11 @@ class ModelRollbackEngine:
         revoker_identity: str,
         reason: RevocationReason,
         details: str,
-        endorsements: List[EndorsementRecord],
+        endorsements: list[EndorsementRecord],
     ) -> RevocationRecord:
         """Revoke a release on ledger and mark local record as REVOKED."""
         revocation_id = f"rev-{uuid.uuid4().hex[:12]}"
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         rev_digest = hashlib.sha384(
             f"{revocation_id}:{release.release_id}:{reason.value}:{details}".encode()
         ).hexdigest()

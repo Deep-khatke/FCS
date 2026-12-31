@@ -7,7 +7,7 @@ and persistent PrivacyAccountant budget enforcement.
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import flwr as fl
 import numpy as np
@@ -32,16 +32,16 @@ class FCSFlowerClient(fl.client.NumPyClient):
         self,
         participant_id: str,
         partition_name: str = "iid",
-        model: Optional[TabularMLPNet] = None,
-        accountant: Optional[PrivacyAccountant] = None,
-        dp_engine: Optional[DPPrivacyEngine] = None,
+        model: TabularMLPNet | None = None,
+        accountant: PrivacyAccountant | None = None,
+        dp_engine: DPPrivacyEngine | None = None,
         batch_size: int = 64,
         local_epochs: int = 1,
         learning_rate: float = 0.001,
         weight_decay: float = 1e-4,
         use_dp: bool = False,
-        validator: Optional[ParticipantAdmissionValidator] = None,
-        manifest: Optional[RoundManifest] = None,
+        validator: ParticipantAdmissionValidator | None = None,
+        manifest: RoundManifest | None = None,
     ) -> None:
         super().__init__()
         self.participant_id = participant_id
@@ -70,10 +70,10 @@ class FCSFlowerClient(fl.client.NumPyClient):
             participant_id=self.participant_id,
             partition_name=self.partition_name,
         )
-        self._train_loader: Optional[DataLoader] = None
-        self._val_loader: Optional[DataLoader] = None
+        self._train_loader: DataLoader | None = None
+        self._val_loader: DataLoader | None = None
 
-    def _prepare_data(self) -> Tuple[DataLoader, DataLoader]:
+    def _prepare_data(self) -> tuple[DataLoader, DataLoader]:
         """Lazy load client partition data into PyTorch DataLoaders."""
         if self._train_loader is None or self._val_loader is None:
             train_x, train_y = self.data_loader.load_train_tensors()
@@ -97,15 +97,15 @@ class FCSFlowerClient(fl.client.NumPyClient):
             )
         return self._train_loader, self._val_loader
 
-    def get_parameters(self, config: Dict[str, Any]) -> List[np.ndarray]:
+    def get_parameters(self, config: dict[str, Any]) -> list[np.ndarray]:
         """Return the current local model parameters as numpy arrays."""
         return self.model.get_parameters()
 
     def fit(
         self,
-        parameters: List[np.ndarray],
-        config: Dict[str, Any],
-    ) -> Tuple[List[np.ndarray], int, Dict[str, Any]]:
+        parameters: list[np.ndarray],
+        config: dict[str, Any],
+    ) -> tuple[list[np.ndarray], int, dict[str, Any]]:
         """Execute local training for one federated round.
 
         Enforces participant admission checks and cumulative privacy budget constraints.
@@ -121,7 +121,7 @@ class FCSFlowerClient(fl.client.NumPyClient):
                 raise PermissionError(f"Client admission rejected: {reason}")
 
         # 2. Cumulative Privacy Accounting Check (if DP is enabled)
-        reservation_id: Optional[str] = None
+        reservation_id: str | None = None
         current_epsilon = 0.0
         current_delta = 0.0
 
@@ -207,7 +207,7 @@ class FCSFlowerClient(fl.client.NumPyClient):
                 receipt.receipt_id,
             )
 
-        metrics: Dict[str, Any] = {
+        metrics: dict[str, Any] = {
             "participant_id": self.participant_id,
             "train_loss": float(avg_loss),
             "train_accuracy": float(accuracy),
@@ -223,9 +223,9 @@ class FCSFlowerClient(fl.client.NumPyClient):
 
     def evaluate(
         self,
-        parameters: List[np.ndarray],
-        config: Dict[str, Any],
-    ) -> Tuple[float, int, Dict[str, Any]]:
+        parameters: list[np.ndarray],
+        config: dict[str, Any],
+    ) -> tuple[float, int, dict[str, Any]]:
         """Evaluate incoming parameters on local validation set."""
         self.model.set_parameters(parameters)
         _, val_loader = self._prepare_data()
@@ -266,7 +266,7 @@ class FCSFlowerClient(fl.client.NumPyClient):
         recall = float(tp / (tp + fn)) if (tp + fn) > 0 else 0.0
         f1 = float(2 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0
 
-        metrics: Dict[str, Any] = {
+        metrics: dict[str, Any] = {
             "participant_id": self.participant_id,
             "val_loss": float(avg_loss),
             "val_accuracy": float(accuracy),

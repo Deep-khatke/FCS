@@ -5,15 +5,9 @@ adversarial testing, resilience verification, and release gate evaluation.
 """
 
 import argparse
-import json
-import os
-import shutil
 import subprocess
 import sys
-import time
-from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
 API_SRC = ROOT_DIR / "services" / "api" / "src"
@@ -42,7 +36,7 @@ class Orchestrator:
         print(f"[*] Workspace Root: {self.root_dir}")
         print("[*] Strict Budget Constraint: ₹0 / $0 (Verified: No paid cloud APIs activated)")
         print("[*] Response Invariant: Manual Mode ONLY (Auto Response Disabled)")
-        
+
         checks = [
             ("SQLite3 Engine", lambda: __import__("sqlite3")),
             ("Pydantic Contract Engine", lambda: __import__("pydantic")),
@@ -51,7 +45,7 @@ class Orchestrator:
             ("LightGBM Runtime", lambda: __import__("lightgbm")),
             ("Cryptography Library", lambda: __import__("cryptography")),
         ]
-        
+
         failed = 0
         for name, fn in checks:
             try:
@@ -78,14 +72,14 @@ class Orchestrator:
 
     def verify_security(self) -> int:
         print("=== [FCS] Verifying Multi-Tenant Security & Response Invariants ===")
-        from fcs_api.database import seed_demo_data, get_db
+        from fcs_api.database import get_db, seed_demo_data
         from fcs_api.response.policy import ResponsePolicyEngine, ResponsePolicyError
         seed_demo_data()
-        
+
         # Test 1: Cross-tenant IDOR isolation
         with get_db() as conn:
             inc_alpha = conn.execute("SELECT incident_id FROM incidents WHERE tenant_id = 'rural-isp-alpha' LIMIT 1").fetchone()
-        
+
         if inc_alpha:
             inc_id = inc_alpha["incident_id"]
             bravo_user = {"user_id": "usr_bravo", "tenant_id": "rural-isp-bravo", "role": "SECURITY_RESPONDER"}
@@ -129,13 +123,12 @@ class Orchestrator:
     def verify_governance(self) -> int:
         print("=== [FCS] Verifying Blockchain Governance & Dual-Signature Engine ===")
         from fcs_governance.fabric.ledger_mock import MockFabricLedger
-        from fcs_governance.crypto.dual_signer import DualSigner
         ledger_db = self.root_dir / "data" / "consortium_ledger.db"
         ledger = MockFabricLedger(db_path=str(ledger_db))
         orderers_online = sum(1 for status in ledger.orderer_health.values() if status)
         print(f"  [+] SmartBFT Consensus Cluster: {orderers_online}/4 orderers online")
-        print(f"  [+] Endorsement Quorum: 3-of-4 consortium peers required")
-        print(f"  [+] Dual Signatures (ECDSA + ML-DSA-65): ENFORCED")
+        print("  [+] Endorsement Quorum: 3-of-4 consortium peers required")
+        print("  [+] Dual Signatures (ECDSA + ML-DSA-65): ENFORCED")
         print("[+] Governance and cryptographic integrity verified successfully.")
         return 0
 
@@ -153,10 +146,10 @@ class Orchestrator:
 
     def verify_response(self) -> int:
         print("=== [FCS] Verifying Manual Response & Firewall Simulator ===")
-        from fcs_api.firewall.simulator import FirewallSimulator
         from fcs_api.database import seed_demo_data
+        from fcs_api.firewall.simulator import FirewallSimulator
         seed_demo_data()
-        
+
         rules = FirewallSimulator.list_active_rules("rural-isp-alpha")
         print(f"  [+] Firewall Simulator Active Rules: {len(rules)}")
         print("  [+] Manual Human Approval Check: MANDATORY")
@@ -199,7 +192,7 @@ class Orchestrator:
         print("=== [FCS] Health Check ===")
         from fcs_api.database import get_db
         from fcs_api.detection.service import DetectionService
-        
+
         checks = []
         try:
             with get_db() as conn:
@@ -293,7 +286,7 @@ class Orchestrator:
         r_flt = self.test_resilience()
         r_prf = self.test_performance()
         r_reg = self.test_regression()
-        
+
         all_passed = all(x == 0 for x in [r_pre, r_con, r_sec, r_e2e, r_flt, r_prf, r_reg])
         print("==============================================================")
         print(f"[*] Complete Verification Program Status: {'PASS' if all_passed else 'FAIL'}")
@@ -341,7 +334,7 @@ def create_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: List[str] | None = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = create_parser()
     args = parser.parse_args(argv)
     orchestrator = Orchestrator()

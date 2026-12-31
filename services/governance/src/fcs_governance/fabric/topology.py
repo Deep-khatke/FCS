@@ -6,8 +6,8 @@ FCS Architecture v1.2 | Phase 7 Consortium Governance | Zero-Cost: ₹0 / $0
 
 from __future__ import annotations
 
-from typing import Dict, List
 from pydantic import BaseModel, Field
+
 from ..contracts.models import GovernanceOrg
 
 
@@ -15,7 +15,7 @@ class OrgTopology(BaseModel):
     """Specification of a governing organization in the consortium."""
     org: GovernanceOrg
     msp_id: str
-    peer_endpoints: List[str]
+    peer_endpoints: list[str]
     ca_endpoint: str
     admin_identity: str
 
@@ -35,7 +35,7 @@ class SmartBFTClusterConfig(BaseModel):
 
 
 # Default 4-Organization Consortium Profile
-CONSORTIUM_ORGANIZATIONS: Dict[GovernanceOrg, OrgTopology] = {
+CONSORTIUM_ORGANIZATIONS: dict[GovernanceOrg, OrgTopology] = {
     GovernanceOrg.ISP_GOVERNANCE_A: OrgTopology(
         org=GovernanceOrg.ISP_GOVERNANCE_A,
         msp_id="Org1MSP",

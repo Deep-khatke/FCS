@@ -5,11 +5,10 @@ FCS Architecture v1.2 | Phase 7 Consortium Governance.
 
 from __future__ import annotations
 
-from enum import Enum
-from typing import Dict, Set
+from enum import StrEnum
 
 
-class ReleaseState(str, Enum):
+class ReleaseState(StrEnum):
     """
     The 12 formal release states defined by Architecture v1.2.
     Every state transition must be strictly authorized and auditable.
@@ -29,7 +28,7 @@ class ReleaseState(str, Enum):
 
 
 # Valid transition graph
-VALID_RELEASE_TRANSITIONS: Dict[ReleaseState, Set[ReleaseState]] = {
+VALID_RELEASE_TRANSITIONS: dict[ReleaseState, set[ReleaseState]] = {
     ReleaseState.CANDIDATE: {ReleaseState.UNDER_REVIEW, ReleaseState.REJECTED},
     ReleaseState.UNDER_REVIEW: {ReleaseState.APPROVED, ReleaseState.REJECTED},
     ReleaseState.APPROVED: {ReleaseState.SIGNING_PENDING, ReleaseState.REJECTED},
