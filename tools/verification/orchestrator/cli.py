@@ -68,7 +68,7 @@ class Orchestrator:
 
     def verify_contracts(self) -> int:
         print("=== [FCS] Verifying Cross-Component Contracts ===")
-        from tools.phase8.compatibility_checks.contract_matrix import ContractMatrixValidator
+        from tools.verification.compatibility_checks.contract_matrix import ContractMatrixValidator
         validator = ContractMatrixValidator()
         res = validator.validate_all()
         print(f"[+] Contracts Evaluated: {res['total_contracts']}")
@@ -238,7 +238,7 @@ class Orchestrator:
 
     def test_resilience(self) -> int:
         print("=== [FCS] Running Resilience & Fault Injection Matrix (F01–F30) ===")
-        from tools.phase8.fault_injector.engine import FaultInjectionEngine
+        from tools.verification.fault_injector.engine import FaultInjectionEngine
         engine = FaultInjectionEngine()
         res = engine.run_all()
         print(f"[+] Total Faults Injected: {res['total_faults']}")
@@ -253,7 +253,7 @@ class Orchestrator:
 
     def test_performance(self) -> int:
         print("=== [FCS] Running Performance Benchmarks (P0–P4) ===")
-        from tools.phase8.metrics_collector.collector import PerformanceMetricsCollector
+        from tools.verification.metrics_collector.collector import PerformanceMetricsCollector
         collector = PerformanceMetricsCollector()
         res = collector.benchmark_nominal_load(flows_per_sec=1400, duration_seconds=1.0)
         print(f"[+] Nominal Replay Throughput: {res.throughput_flows_per_sec:.1f} flows/sec")
@@ -268,7 +268,7 @@ class Orchestrator:
 
     def test_end_to_end(self) -> int:
         print("=== [FCS] Running End-to-End Traffic Replay & Response ===")
-        from tools.phase8.scenario_runner.runner import ScenarioRunner
+        from tools.verification.scenario_runner.runner import ScenarioRunner
         runner = ScenarioRunner()
         res = runner.run_all()
         print(f"[+] Scenarios: {res['total_scenarios']}, Passed: {res['successful_scenarios']}")

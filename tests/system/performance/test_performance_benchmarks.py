@@ -1,7 +1,7 @@
 """Performance and Capacity Benchmarking Test Suite for Phase 8 (Profiles P0–P4)."""
 
 import pytest
-from tools.phase8.metrics_collector.collector import PerformanceMetricsCollector
+from tools.verification.metrics_collector.collector import PerformanceMetricsCollector
 
 
 def test_performance_nominal_planning_p2():

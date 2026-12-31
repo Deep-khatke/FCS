@@ -96,12 +96,12 @@ def cmd_verify_phase4(args: argparse.Namespace) -> int:
 def main() -> int:
     # If invoked with Phase 8 commands (verify, system, phase8, or test with orchestrator targets), delegate to orchestrator
     if len(sys.argv) > 1 and sys.argv[1] in ("verify", "system", "phase8"):
-        from tools.phase8.orchestrator.cli import main as orch_main
+        from tools.verification.orchestrator.cli import main as orch_main
         return orch_main(sys.argv[1:])
     if len(sys.argv) > 1 and sys.argv[1] == "test" and len(sys.argv) > 2 and sys.argv[2] in (
         "integration", "adversarial", "resilience", "recovery", "performance", "regression", "end-to-end"
     ):
-        from tools.phase8.orchestrator.cli import main as orch_main
+        from tools.verification.orchestrator.cli import main as orch_main
         return orch_main(sys.argv[1:])
 
     parser = argparse.ArgumentParser(prog="fcs", description="Federated Cyber Shield (FCS) Unified CLI")
@@ -146,7 +146,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.command in ("verify", "system", "phase8"):
-        from tools.phase8.orchestrator.cli import main as orch_main
+        from tools.verification.orchestrator.cli import main as orch_main
         return orch_main(sys.argv[1:])
     elif args.command == "api" and args.subaction == "start":
         return cmd_api_start(args)

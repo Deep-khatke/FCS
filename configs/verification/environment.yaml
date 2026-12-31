@@ -23,7 +23,7 @@ profiles:
   profile_b:
     name: "PROFILE_B_FULL_DEV_INTEGRATION"
     description: "Full local development integration running all available Phase 1-7 subsystems together."
-    database: "sqlite:///data/fcs_phase8_dev.db"
+    database: "sqlite:///data/fcs_verification_dev.db"
     outbox_database: "sqlite:///data/governance_outbox_p8.db"
     ledger_database: "sqlite:///data/fabric_ledger_p8.db"
     privacy_accountant_store: "data/privacy_accountant_p8.json"

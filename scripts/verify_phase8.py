@@ -27,11 +27,11 @@ for p in [str(ROOT_DIR), str(API_SRC), str(ML_SRC), str(DATASET_SRC), str(FED_SR
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from tools.phase8.compatibility_checks.contract_matrix import SystemContractMatrix
-from tools.phase8.fault_injector.engine import FaultInjectionEngine
-from tools.phase8.metrics_collector.collector import PerformanceMetricsCollector
-from tools.phase8.scenario_runner.runner import ScenarioRunner
-from tools.phase8.evidence_generator.bundle import EvidenceBundleGenerator
+from tools.verification.compatibility_checks.contract_matrix import SystemContractMatrix
+from tools.verification.fault_injector.engine import FaultInjectionEngine
+from tools.verification.metrics_collector.collector import PerformanceMetricsCollector
+from tools.verification.scenario_runner.runner import ScenarioRunner
+from tools.verification.evidence_generator.bundle import EvidenceBundleGenerator
 
 
 def run_release_gates_evaluation() -> Dict[str, Any]:

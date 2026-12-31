@@ -16,7 +16,7 @@ from fcs_api.detection.service import DetectionService
 from fcs_api.incidents.manager import IncidentManager
 from fcs_api.response.policy import ResponsePolicyEngine, ResponsePolicyError
 from fcs_api.firewall.simulator import FirewallSimulator
-from tools.phase8.scenario_runner.runner import ScenarioRunner
+from tools.verification.scenario_runner.runner import ScenarioRunner
 
 
 @pytest.fixture(autouse=True)
