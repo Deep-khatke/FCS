@@ -67,11 +67,11 @@ def cmd_test(args: argparse.Namespace) -> int:
     """Run automated tests."""
     category = args.category
     test_map = {
-        "backend": ["tests/phase4-unit", "tests/phase4-integration"],
+        "backend": ["tests/api-unit", "tests/api-integration"],
         "frontend": ["apps/security-dashboard"],
-        "integration": ["tests/phase4-integration"],
-        "security": ["tests/phase4-security"],
-        "e2e": ["tests/phase4-integration"],
+        "integration": ["tests/api-integration"],
+        "security": ["tests/api-security"],
+        "e2e": ["tests/api-integration"],
         "regression": ["tests/unit", "tests/ml-unit", "tests/ml-integration"],
         "all": ["tests/"],
     }

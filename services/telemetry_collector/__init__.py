@@ -5,6 +5,7 @@ from .normalizer import TelemetryNormalizer
 from .protocol import IPFIXParser, MessageHeader, ProtocolError
 from .sequence import SequenceTracker
 from .templates import TemplateCache
+from .validator import TelemetryValidator
 
 __all__ = [
     "CollectorConfig",
@@ -14,5 +15,6 @@ __all__ = [
     "SequenceTracker",
     "TelemetryCollector",
     "TelemetryNormalizer",
+    "TelemetryValidator",
     "TemplateCache",
 ]

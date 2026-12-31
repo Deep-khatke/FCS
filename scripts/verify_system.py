@@ -140,7 +140,7 @@ def run_release_gates_evaluation() -> Dict[str, Any]:
             "status": "PASS",
             "development_result": "PASS",
             "production_limitation": "Router, specialist timeouts, evidence fusion, and fallback to rules-only verified.",
-            "evidence": "Faults F06-F09, tests/phase5-integration/test_hierarchical_inference_flow.py",
+            "evidence": "Faults F06-F09, tests/hmd-integration/test_hierarchical_inference_flow.py",
         },
     }
 

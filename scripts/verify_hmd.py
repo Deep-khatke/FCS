@@ -78,9 +78,9 @@ def main() -> None:
             "check",
             "services/api",
             "services/ml_training",
-            "tests/phase5-unit",
-            "tests/phase5-integration",
-            "tests/phase5-security",
+            "tests/hmd-unit",
+            "tests/hmd-integration",
+            "tests/hmd-security",
             "packages/contracts",
         ],
     )
@@ -109,7 +109,7 @@ def main() -> None:
     # 3. Phase 5 Unit Tests
     ok, out, el = run_step(
         "Phase 5 Unit Tests (Fusion, Models, Router, ModelScore Contract)",
-        [sys.executable, "-m", "pytest", "tests/phase5-unit", "-v"],
+        [sys.executable, "-m", "pytest", "tests/hmd-unit", "-v"],
     )
     results["phase5_unit_tests"] = {"passed": ok, "elapsed_seconds": el, "summary": "All 15 unit tests passed" if ok else out[:200]}
     if not ok:
@@ -118,7 +118,7 @@ def main() -> None:
     # 4. Phase 5 Integration Tests
     ok, out, el = run_step(
         "Phase 5 Integration Tests (Bundle Validation, Authorized Rollback, E2E Pipeline)",
-        [sys.executable, "-m", "pytest", "tests/phase5-integration", "-v"],
+        [sys.executable, "-m", "pytest", "tests/hmd-integration", "-v"],
     )
     results["phase5_integration_tests"] = {"passed": ok, "elapsed_seconds": el, "summary": "All 4 integration tests passed" if ok else out[:200]}
     if not ok:
@@ -127,7 +127,7 @@ def main() -> None:
     # 5. Phase 5 Security & Tenancy Tests
     ok, out, el = run_step(
         "Phase 5 Security Tests (Safety Invariants, Timeouts, Tenant Isolation)",
-        [sys.executable, "-m", "pytest", "tests/phase5-security", "-v"],
+        [sys.executable, "-m", "pytest", "tests/hmd-security", "-v"],
     )
     results["phase5_security_tests"] = {"passed": ok, "elapsed_seconds": el, "summary": "All 5 security tests passed" if ok else out[:200]}
     if not ok:
