@@ -135,7 +135,7 @@ def _materialize_model_artifacts() -> None:
     for cmd in (
         [sys.executable, "-c", "from fcs_ml.cli import main; main(['train', '--model', 'lightgbm', '--track', 'deployable'])"],
         [sys.executable, "-c", "from fcs_ml.cli import main; main(['train', '--model', 'logistic', '--track', 'deployable'])"],
-        [sys.executable, str(ROOT_DIR / "scripts" / "train_phase5_models.py")],
+        [sys.executable, str(ROOT_DIR / "scripts" / "train_hmd_models.py")],
     ):
         subprocess.run(cmd, cwd=str(ROOT_DIR), check=True, capture_output=True)
 

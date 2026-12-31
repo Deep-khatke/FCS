@@ -105,7 +105,7 @@ def run_release_gates_evaluation() -> Dict[str, Any]:
             "status": "PARTIAL",
             "development_result": "PASS",
             "production_limitation": "SmartBFT 4-orderer consensus and 3-of-4 endorsement verified locally; multi-organization Fabric cloud network pending Phase 9.",
-            "evidence": "scripts/verify_phase7.py, Faults F19-F20",
+            "evidence": "scripts/verify_governance.py, Faults F19-F20",
         },
         "G11": {
             "name": "Supply Chain Security & Dual Signatures",

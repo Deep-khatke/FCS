@@ -84,9 +84,9 @@ def cmd_test(args: argparse.Namespace) -> int:
     return subprocess.run(cmd, cwd=str(ROOT_DIR)).returncode
 
 
-def cmd_verify_phase4(args: argparse.Namespace) -> int:
-    """Execute complete Phase 4 release verification script."""
-    verify_script = ROOT_DIR / "scripts" / "verify_phase4.py"
+def cmd_verify_api(args: argparse.Namespace) -> int:
+    """Execute complete API release verification script."""
+    verify_script = ROOT_DIR / "scripts" / "verify_api.py"
     if not verify_script.exists():
         print(f"[-] Verification script not found at {verify_script}")
         return 1
@@ -94,8 +94,8 @@ def cmd_verify_phase4(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    # If invoked with Phase 8 commands (verify, system, phase8, or test with orchestrator targets), delegate to orchestrator
-    if len(sys.argv) > 1 and sys.argv[1] in ("verify", "system", "phase8"):
+    # If invoked with verification commands (verify, system, verification, or test with orchestrator targets), delegate to orchestrator
+    if len(sys.argv) > 1 and sys.argv[1] in ("verify", "system", "verification"):
         from tools.verification.orchestrator.cli import main as orch_main
         return orch_main(sys.argv[1:])
     if len(sys.argv) > 1 and sys.argv[1] == "test" and len(sys.argv) > 2 and sys.argv[2] in (
@@ -128,8 +128,8 @@ def main() -> int:
     p_test = subparsers.add_parser("test", help="Execute test suites")
     p_test.add_argument("category", choices=["backend", "frontend", "integration", "security", "e2e", "regression", "all"], default="all", nargs="?")
 
-    # verify-phase4
-    subparsers.add_parser("verify-phase4", help="Run Phase 4 release gates and verification")
+    # verify-api
+    subparsers.add_parser("verify-api", help="Run API release gates and verification")
 
     # verify
     p_verify = subparsers.add_parser("verify", help="Verification subcommands")
@@ -139,13 +139,13 @@ def main() -> int:
     p_system = subparsers.add_parser("system", help="System management subcommands")
     p_system.add_argument("target", choices=["start", "status", "health", "stop"])
 
-    # phase8
-    p_phase8 = subparsers.add_parser("phase8", help="Phase 8 lifecycle and verification")
-    p_phase8.add_argument("target", choices=["run-smoke", "run-full", "report", "verify-release"])
+    # verification
+    p_verification = subparsers.add_parser("verification", help="Verification lifecycle and orchestration")
+    p_verification.add_argument("target", choices=["run-smoke", "run-full", "report", "verify-release"])
 
     args = parser.parse_args()
 
-    if args.command in ("verify", "system", "phase8"):
+    if args.command in ("verify", "system", "verification"):
         from tools.verification.orchestrator.cli import main as orch_main
         return orch_main(sys.argv[1:])
     elif args.command == "api" and args.subaction == "start":
@@ -158,8 +158,8 @@ def main() -> int:
         return cmd_demo_replay(args)
     elif args.command == "test":
         return cmd_test(args)
-    elif args.command == "verify-phase4":
-        return cmd_verify_phase4(args)
+    elif args.command == "verify-api":
+        return cmd_verify_api(args)
     else:
         parser.print_help()
         return 0
