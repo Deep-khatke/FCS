@@ -15,7 +15,7 @@ import sys
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-REPORT_DIR = ROOT_DIR / "artifacts" / "phase11" / "reports"
+REPORT_DIR = ROOT_DIR / "artifacts" / "release" / "reports"
 
 PERMITTED_LICENSES = {
     "apache-2.0", "mit", "bsd-3-clause", "bsd-2-clause", "isc",

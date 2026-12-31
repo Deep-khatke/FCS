@@ -2,7 +2,7 @@
 """
 Phase 8 Full-System Integration, Adversarial Testing, Reliability & Release Gate Verification Script.
 Evaluates Architecture v1.2 Release Gates G01 through G15 and Primary Objectives O1 through O10.
-Produces machine-readable status summary: phase8_status.json and seals the Phase 8 evidence bundle.
+Produces machine-readable status summary in artifacts/release/milestone_status.json and seals the verification evidence bundle.
 Strict Zero-Cost Invariant: ₹0 / $0 | Response Invariant: Manual Mode ONLY.
 """
 
@@ -217,7 +217,7 @@ def main() -> int:
     )
     print(f"[+] Cryptographic Evidence Bundle Generated: {manifest_path}")
 
-    # Emit root phase8_status.json
+    # Update consolidated milestone status
     status_doc = {
         "phase": 8,
         "phase_name": "Full-System Integration, Adversarial Testing, Reliability & CI/CD Verification",
@@ -265,11 +265,12 @@ def main() -> int:
         "total_verification_duration_seconds": round(time.perf_counter() - t_start, 2),
     }
 
-    status_file = ROOT_DIR / "phase8_status.json"
-    with open(status_file, "w", encoding="utf-8") as f:
-        json.dump(status_doc, f, indent=2)
+    status_file = ROOT_DIR / "artifacts" / "release" / "milestone_status.json"
+    status = json.loads(status_file.read_text(encoding="utf-8"))
+    status["verification"] = status_doc
+    status_file.write_text(json.dumps(status, indent=2), encoding="utf-8")
 
-    print(f"[+] Root Status Emitted: {status_file}")
+    print(f"[+] Verification Status Emitted: {status_file}")
     print("================================================================================")
     print("PHASE 8 SYSTEM INTEGRATION VERIFICATION: PASS (VERIFIED_FOR_DEVELOPMENT)")
     print("================================================================================")

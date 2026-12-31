@@ -10,7 +10,7 @@ Validates:
 7. Manual Response Policy Engine and isolated software firewall simulator
 8. Multi-tenant isolation and RBAC across 7 simulated ISPs
 9. Architecture Gates: G01, G02, G03, G06, G07, G08, and G13 (NOT_APPLICABLE)
-Outputs results to phase4_status.json.
+Outputs results to artifacts/release/milestone_status.json.
 """
 
 import json
@@ -225,12 +225,13 @@ def main() -> None:
         },
     }
 
-    output_path = ROOT_DIR / "phase4_status.json"
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(status_doc, f, indent=2)
+    output_path = ROOT_DIR / "artifacts" / "release" / "milestone_status.json"
+    status = json.loads(output_path.read_text(encoding="utf-8"))
+    status["api"] = status_doc
+    output_path.write_text(json.dumps(status, indent=2), encoding="utf-8")
 
     print("\n" + "=" * 70)
-    print(f"Phase 4 status written to: {output_path}")
+    print(f"API status written to: {output_path}")
     if all_passed:
         print("PHASE 4 VERIFICATION: ALL CHECKS PASSED [SUCCESS]")
     else:

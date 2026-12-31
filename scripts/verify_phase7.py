@@ -2,7 +2,7 @@
 """
 Phase 7 Verification & Release Gate Audit Script.
 Evaluates Release Gates G10 (Consortium Ledger) & G11 (Supply Chain Security).
-Emits machine-readable verification summary: phase7_status.json.
+Emits machine-readable verification summary to artifacts/release/milestone_status.json.
 FCS Architecture v1.2 | Phase 7 Consortium Governance | Zero-Cost: ₹0 / $0
 """
 
@@ -314,9 +314,11 @@ def main():
         },
     }
 
-    out_file = project_root / "phase7_status.json"
-    out_file.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(f"\n[+] Emitted verification report: {out_file}")
+    out_file = project_root / "artifacts" / "release" / "milestone_status.json"
+    status = json.loads(out_file.read_text(encoding="utf-8"))
+    status["governance"] = report
+    out_file.write_text(json.dumps(status, indent=2), encoding="utf-8")
+    print(f"\n[+] Emitted governance verification report: {out_file}")
     print(f"[+] Final Phase 7 Status: {overall_status}")
     print("=" * 70)
 

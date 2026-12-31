@@ -9,7 +9,7 @@ Validates:
 6. Full Phase 1–5 regression suite (180 tests)
 7. FCS-HMD runtime verification (Router overhead, memory budget, bundle digest integrity)
 8. Verification Gate G15 (Hierarchical Multi-Model Intrusion Detection Engine)
-Outputs results to phase5_status.json.
+Outputs results to artifacts/release/milestone_status.json.
 """
 
 import json
@@ -239,7 +239,7 @@ def main() -> None:
         print(f"         Scope: {g_info['scope']}")
         print(f"         Evidence: {g_info['evidence']}")
 
-    # 9. Output machine-readable phase5_status.json
+    # 9. Update machine-readable milestone_status.json
     status_doc = {
         "phase": "Phase 5 — Hierarchical Multi-Model Intrusion Detection Engine (FCS-HMD)",
         "architecture_baseline": "Federated Cyber Shield v1.2",
@@ -278,10 +278,12 @@ def main() -> None:
         },
     }
 
-    out_file = ROOT_DIR / "phase5_status.json"
-    out_file.write_text(json.dumps(status_doc, indent=2), encoding="utf-8")
+    out_file = ROOT_DIR / "artifacts" / "release" / "milestone_status.json"
+    status = json.loads(out_file.read_text(encoding="utf-8"))
+    status["hmd"] = status_doc
+    out_file.write_text(json.dumps(status, indent=2), encoding="utf-8")
     print("\n" + "=" * 70)
-    print(f"Phase 5 status written to: {out_file}")
+    print(f"HMD status written to: {out_file}")
     if all_passed:
         print("PHASE 5 VERIFICATION: ALL CHECKS PASSED [SUCCESS]")
     else:

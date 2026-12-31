@@ -1,6 +1,7 @@
 """FCS-HMD CLI: Hierarchical Multi-Model Intrusion Detection Engine CLI."""
 
 import argparse
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -310,11 +311,12 @@ def main(argv: list[str] | None = None) -> int:
         verify_script = ROOT_DIR / "scripts" / "verify_phase5.py"
         return subprocess.run([sys.executable, str(verify_script)], cwd=str(ROOT_DIR)).returncode
     elif args.subcommand == "report":
-        report_file = ROOT_DIR / "phase5_status.json"
+        report_file = ROOT_DIR / "artifacts" / "release" / "milestone_status.json"
         if report_file.exists():
-            print(report_file.read_text(encoding="utf-8"))
+            status = json.loads(report_file.read_text(encoding="utf-8"))
+            print(json.dumps(status.get("hmd", status), indent=2))
             return 0
-        print("[-] phase5_status.json not found.")
+        print("[-] milestone_status.json not found.")
         return 1
 
     return 0
