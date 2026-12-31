@@ -81,7 +81,7 @@ def run_release_gates_evaluation() -> dict[str, Any]:
             "status": "PARTIAL",
             "development_result": "PASS",
             "production_limitation": "Held-out test performance verified; 7-day shadow operational monitoring on live traffic pending Phase 9.",
-            "evidence": "tests/ml-integration/test_model_pipeline_integration.py",
+            "evidence": "tests/ml/test_model_pipeline_integration.py",
         },
         "G08": {
             "name": "Manual Response Safety & Policy Engine",
@@ -130,7 +130,7 @@ def run_release_gates_evaluation() -> dict[str, Any]:
             "status": "PASS",
             "development_result": "PASS",
             "production_limitation": "FCS-UDIP manifests, checksums, and 7-tenant partition isolation verified.",
-            "evidence": "tests/dataset-unit/test_dataset_registry.py",
+            "evidence": "tests/dataset/test_dataset_registry.py",
         },
         "G15": {
             "name": "Hierarchical Model Reliability (FCS-HMD)",

@@ -123,7 +123,7 @@ class SystemContractMatrix:
                 retry_behavior="Immediate fallback to deterministic rules",
                 idempotency_policy="Pure function; deterministic transform",
                 security_boundary="ML Preprocessing Container",
-                test_coverage="tests/ml-unit/test_thresholds_and_calibration.py",
+                test_coverage="tests/ml/test_thresholds_and_calibration.py",
             ),
             "INT-06": InterfaceContract(
                 interface_id="INT-06",

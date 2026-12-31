@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from fcs_api.app import app
 
 # Load zero cost scanner dynamically from tools/zero-cost-audit/scanner.py
-_scanner_path = Path(__file__).resolve().parents[3] / "tools" / "zero-cost-audit" / "scanner.py"
+_scanner_path = Path(__file__).resolve().parents[2] / "tools" / "zero-cost-audit" / "scanner.py"
 _spec = importlib.util.spec_from_file_location("zero_cost_scanner", str(_scanner_path))
 _mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_mod)

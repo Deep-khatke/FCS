@@ -87,7 +87,7 @@
       "name": "Dataset Integrity & Lineage",
       "requirement": "FCS-UDIP NF-UNSW-NB15/NF-BoT-IoT deterministic partitioning, no target leakage.",
       "status": "PASS_DEVELOPMENT",
-      "evidence": "100% verified across dataset-unit, dataset-security, and reproducibility suites."
+      "evidence": "100% verified across dataset test suites."
     },
     "G15": {
       "name": "Hierarchical ML Reliability",

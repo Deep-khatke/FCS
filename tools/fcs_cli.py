@@ -72,7 +72,7 @@ def cmd_test(args: argparse.Namespace) -> int:
         "integration": ["tests/api"],
         "security": ["tests/api"],
         "e2e": ["tests/api"],
-        "regression": ["tests/unit", "tests/ml-unit", "tests/ml-integration"],
+        "regression": ["tests/unit", "tests/ml"],
         "all": ["tests/"],
     }
     targets = test_map.get(category, ["tests/"])
