@@ -5,7 +5,7 @@ graceful recovery across every critical architectural component.
 """
 
 import pytest
-from tools.phase8.fault_injector.engine import FaultInjectionEngine, FaultStatus
+from tools.verification.fault_injector.engine import FaultInjectionEngine, FaultStatus
 
 
 @pytest.fixture(scope="module")

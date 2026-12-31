@@ -68,7 +68,7 @@ class Orchestrator:
 
     def verify_contracts(self) -> int:
         print("=== [FCS] Verifying Cross-Component Contracts ===")
-        from tools.phase8.compatibility_checks.contract_matrix import ContractMatrixValidator
+        from tools.verification.compatibility_checks.contract_matrix import ContractMatrixValidator
         validator = ContractMatrixValidator()
         res = validator.validate_all()
         print(f"[+] Contracts Evaluated: {res['total_contracts']}")
@@ -238,7 +238,7 @@ class Orchestrator:
 
     def test_resilience(self) -> int:
         print("=== [FCS] Running Resilience & Fault Injection Matrix (F01–F30) ===")
-        from tools.phase8.fault_injector.engine import FaultInjectionEngine
+        from tools.verification.fault_injector.engine import FaultInjectionEngine
         engine = FaultInjectionEngine()
         res = engine.run_all()
         print(f"[+] Total Faults Injected: {res['total_faults']}")
@@ -253,7 +253,7 @@ class Orchestrator:
 
     def test_performance(self) -> int:
         print("=== [FCS] Running Performance Benchmarks (P0–P4) ===")
-        from tools.phase8.metrics_collector.collector import PerformanceMetricsCollector
+        from tools.verification.metrics_collector.collector import PerformanceMetricsCollector
         collector = PerformanceMetricsCollector()
         res = collector.benchmark_nominal_load(flows_per_sec=1400, duration_seconds=1.0)
         print(f"[+] Nominal Replay Throughput: {res.throughput_flows_per_sec:.1f} flows/sec")
@@ -268,24 +268,24 @@ class Orchestrator:
 
     def test_end_to_end(self) -> int:
         print("=== [FCS] Running End-to-End Traffic Replay & Response ===")
-        from tools.phase8.scenario_runner.runner import ScenarioRunner
+        from tools.verification.scenario_runner.runner import ScenarioRunner
         runner = ScenarioRunner()
         res = runner.run_all()
         print(f"[+] Scenarios: {res['total_scenarios']}, Passed: {res['successful_scenarios']}")
         return 0 if res["successful_scenarios"] == res["total_scenarios"] else 1
 
     # -------------------------------------------------------------
-    # fcs phase8 ...
+    # fcs verification ...
     # -------------------------------------------------------------
-    def phase8_run_smoke(self) -> int:
-        print("=== [FCS] Running Phase 8 Fast Smoke Suite ===")
+    def verification_run_smoke(self) -> int:
+        print("=== [FCS] Running Verification Fast Smoke Suite ===")
         ret1 = self.verify_contracts()
         ret2 = self.verify_security()
         ret3 = self.test_end_to_end()
         return 0 if (ret1 == 0 and ret2 == 0 and ret3 == 0) else 1
 
-    def phase8_run_full(self) -> int:
-        print("=== [FCS] Running Complete Phase 8 Verification Program ===")
+    def verification_run_full(self) -> int:
+        print("=== [FCS] Running Complete Verification Program ===")
         r_pre = self.verify_prerequisites()
         r_con = self.verify_contracts()
         r_sec = self.verify_security()
@@ -296,20 +296,20 @@ class Orchestrator:
         
         all_passed = all(x == 0 for x in [r_pre, r_con, r_sec, r_e2e, r_flt, r_prf, r_reg])
         print("==============================================================")
-        print(f"[*] Complete Phase 8 Program Status: {'PASS' if all_passed else 'FAIL'}")
+        print(f"[*] Complete Verification Program Status: {'PASS' if all_passed else 'FAIL'}")
         return 0 if all_passed else 1
 
-    def phase8_report(self) -> int:
-        print("=== [FCS] Generating Phase 8 Verification Report & Evidence Bundle ===")
-        verify_script = self.root_dir / "scripts" / "verify_phase8.py"
+    def verification_report(self) -> int:
+        print("=== [FCS] Generating Verification Report & Evidence Bundle ===")
+        verify_script = self.root_dir / "scripts" / "verify_system.py"
         if verify_script.exists():
             return subprocess.run([sys.executable, str(verify_script)], cwd=str(self.root_dir)).returncode
-        print("[-] scripts/verify_phase8.py will be executed once generated.")
+        print("[-] scripts/verify_system.py will be executed once generated.")
         return 0
 
-    def phase8_verify_release(self) -> int:
+    def verification_verify_release(self) -> int:
         print("=== [FCS] Evaluating Development Release Gates (G01–G15) ===")
-        from scripts.verify_phase8 import run_release_gates_evaluation
+        from scripts.verify_system import run_release_gates_evaluation
         gates = run_release_gates_evaluation()
         print(f"[+] Total Gates Evaluated: {gates['total_gates']}")
         print(f"[+] Fully Passing: {gates['pass']}")
@@ -334,9 +334,9 @@ def create_parser() -> argparse.ArgumentParser:
     p_test = subparsers.add_parser("test", help="Test execution subcommands")
     p_test.add_argument("target", choices=["integration", "adversarial", "resilience", "recovery", "performance", "regression", "end-to-end"])
 
-    # phase8
-    p_phase8 = subparsers.add_parser("phase8", help="Phase 8 lifecycle and verification")
-    p_phase8.add_argument("target", choices=["run-smoke", "run-full", "report", "verify-release"])
+    # verification
+    p_verification = subparsers.add_parser("verification", help="Verification lifecycle and orchestration")
+    p_verification.add_argument("target", choices=["run-smoke", "run-full", "report", "verify-release"])
 
     return parser
 
@@ -379,12 +379,12 @@ def main(argv: List[str] | None = None) -> int:
         }
         return dispatch[args.target]()
 
-    elif args.command == "phase8":
+    elif args.command == "verification":
         dispatch = {
-            "run-smoke": orchestrator.phase8_run_smoke,
-            "run-full": orchestrator.phase8_run_full,
-            "report": orchestrator.phase8_report,
-            "verify-release": orchestrator.phase8_verify_release,
+            "run-smoke": orchestrator.verification_run_smoke,
+            "run-full": orchestrator.verification_run_full,
+            "report": orchestrator.verification_report,
+            "verify-release": orchestrator.verification_verify_release,
         }
         return dispatch[args.target]()
 

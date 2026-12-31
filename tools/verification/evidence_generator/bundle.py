@@ -16,7 +16,7 @@ class EvidenceBundleGenerator:
 
     def __init__(self, root_dir: Path | None = None) -> None:
         self.root_dir = root_dir or Path(__file__).resolve().parent.parent.parent.parent
-        self.artifacts_dir = self.root_dir / "artifacts" / "phase8"
+        self.artifacts_dir = self.root_dir / "artifacts" / "verification"
         self.artifacts_dir.mkdir(parents=True, exist_ok=True)
         (self.artifacts_dir / "test-results").mkdir(exist_ok=True)
         (self.artifacts_dir / "metrics").mkdir(exist_ok=True)
@@ -69,7 +69,7 @@ class EvidenceBundleGenerator:
         sys_info = self.build_system_info()
 
         # Save individual result files
-        test_res_path = self.artifacts_dir / "test-results" / "phase8_tests.json"
+        test_res_path = self.artifacts_dir / "test-results" / "verification_tests.json"
         with open(test_res_path, "w", encoding="utf-8") as f:
             json.dump(test_summary, f, indent=2)
 

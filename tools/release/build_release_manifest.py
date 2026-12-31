@@ -20,7 +20,7 @@ if str(GOV_SRC) not in sys.path:
 from fcs_governance.contracts.manifest import CanonicalManifestBody
 from fcs_governance.crypto.dual_signer import DualSigner
 
-OUTPUT_DIR = ROOT_DIR / "artifacts" / "phase11" / "release-manifests"
+OUTPUT_DIR = ROOT_DIR / "artifacts" / "release" / "release-manifests"
 
 
 def compute_file_sha384(path: Path) -> str:
@@ -49,7 +49,7 @@ def main() -> int:
     artifact_digests = {}
     artifact_digests.update(compute_directory_sha384(ROOT_DIR / "apps" / "security-dashboard" / "dist"))
     artifact_digests.update(compute_directory_sha384(ROOT_DIR / "artifacts" / "candidate-models"))
-    artifact_digests.update(compute_directory_sha384(ROOT_DIR / "artifacts" / "phase11" / "sbom"))
+    artifact_digests.update(compute_directory_sha384(ROOT_DIR / "artifacts" / "release" / "sbom"))
     artifact_digests.update(compute_directory_sha384(ROOT_DIR / "configs" / "environments"))
 
     # Compute master aggregate artifact digest
@@ -94,7 +94,7 @@ def main() -> int:
         "trusted_keys": keys,
     }
 
-    out_file = OUTPUT_DIR / "phase11_release_manifest.json"
+    out_file = OUTPUT_DIR / "release_manifest.json"
     out_file.write_text(json.dumps(manifest_dict, indent=2), encoding="utf-8")
     print(f"[+] Verified Release Manifest saved to: {out_file}")
     print(f"[+] Total artifacts hashed: {len(artifact_digests)}")

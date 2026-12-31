@@ -10,7 +10,7 @@ Validates:
 7. Manual Response Policy Engine and isolated software firewall simulator
 8. Multi-tenant isolation and RBAC across 7 simulated ISPs
 9. Architecture Gates: G01, G02, G03, G06, G07, G08, and G13 (NOT_APPLICABLE)
-Outputs results to phase4_status.json.
+Outputs results to artifacts/release/milestone_status.json.
 """
 
 import json
@@ -71,7 +71,7 @@ def main() -> None:
     # 1. Ruff Linting Check
     ok, out, el = run_step(
         "Ruff Linting (API, CLI, Phase 4 Tests)",
-        [sys.executable, "-m", "ruff", "check", "services/api", "tools/fcs_cli.py", "tests/phase4-unit", "tests/phase4-integration", "tests/phase4-security"],
+        [sys.executable, "-m", "ruff", "check", "services/api", "tools/fcs_cli.py", "tests/api-unit", "tests/api-integration", "tests/api-security"],
     )
     results["ruff_lint"] = {"passed": ok, "elapsed_seconds": el, "summary": "Clean (0 errors)" if ok else out[:200]}
     if not ok:
@@ -94,7 +94,7 @@ def main() -> None:
     # 3. Phase 4 Unit Tests
     ok, out, el = run_step(
         "Phase 4 Unit Tests (Auth, WindowEngine, Rules, Firewall)",
-        [sys.executable, "-m", "pytest", "tests/phase4-unit", "-v"],
+        [sys.executable, "-m", "pytest", "tests/api-unit", "-v"],
     )
     results["unit_tests"] = {"passed": ok, "elapsed_seconds": el, "summary": "All unit tests passed" if ok else out[:200]}
     if not ok:
@@ -103,7 +103,7 @@ def main() -> None:
     # 4. Phase 4 Security Tests
     ok, out, el = run_step(
         "Phase 4 Security Tests (Tenant Isolation, RBAC, Policy Safety, AUTO Disabled)",
-        [sys.executable, "-m", "pytest", "tests/phase4-security", "-v"],
+        [sys.executable, "-m", "pytest", "tests/api-security", "-v"],
     )
     results["security_tests"] = {"passed": ok, "elapsed_seconds": el, "summary": "All security tests passed" if ok else out[:200]}
     if not ok:
@@ -112,7 +112,7 @@ def main() -> None:
     # 5. Phase 4 Integration Tests
     ok, out, el = run_step(
         "Phase 4 Integration & Replay Tests (E2E Pipeline, API Endpoints, Replay Scenarios)",
-        [sys.executable, "-m", "pytest", "tests/phase4-integration", "-v"],
+        [sys.executable, "-m", "pytest", "tests/api-integration", "-v"],
     )
     results["integration_tests"] = {"passed": ok, "elapsed_seconds": el, "summary": "All integration tests passed" if ok else out[:200]}
     if not ok:
@@ -225,12 +225,13 @@ def main() -> None:
         },
     }
 
-    output_path = ROOT_DIR / "phase4_status.json"
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(status_doc, f, indent=2)
+    output_path = ROOT_DIR / "artifacts" / "release" / "milestone_status.json"
+    status = json.loads(output_path.read_text(encoding="utf-8"))
+    status["api"] = status_doc
+    output_path.write_text(json.dumps(status, indent=2), encoding="utf-8")
 
     print("\n" + "=" * 70)
-    print(f"Phase 4 status written to: {output_path}")
+    print(f"API status written to: {output_path}")
     if all_passed:
         print("PHASE 4 VERIFICATION: ALL CHECKS PASSED [SUCCESS]")
     else:

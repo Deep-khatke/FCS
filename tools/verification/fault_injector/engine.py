@@ -183,7 +183,7 @@ class FaultInjectionEngine:
             # Missing other 12 features
         }
         # Validator check
-        from tools.phase8.compatibility_checks.contract_matrix import SystemContractMatrix
+        from tools.verification.compatibility_checks.contract_matrix import SystemContractMatrix
         c4 = SystemContractMatrix().contracts["INT-04"]
         has_all_fields = all(k in corrupt_window for k in c4.required_fields)
         rejected = not has_all_fields or any(

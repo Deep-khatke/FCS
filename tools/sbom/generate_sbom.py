@@ -14,7 +14,7 @@ from typing import Any
 import uuid
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-OUTPUT_DIR = ROOT_DIR / "artifacts" / "phase11" / "sbom"
+OUTPUT_DIR = ROOT_DIR / "artifacts" / "release" / "sbom"
 
 
 def get_git_revision() -> str:

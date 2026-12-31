@@ -2,7 +2,7 @@
 """
 Phase 8 Full-System Integration, Adversarial Testing, Reliability & Release Gate Verification Script.
 Evaluates Architecture v1.2 Release Gates G01 through G15 and Primary Objectives O1 through O10.
-Produces machine-readable status summary: phase8_status.json and seals the Phase 8 evidence bundle.
+Produces machine-readable status summary in artifacts/release/milestone_status.json and seals the verification evidence bundle.
 Strict Zero-Cost Invariant: ₹0 / $0 | Response Invariant: Manual Mode ONLY.
 """
 
@@ -27,11 +27,11 @@ for p in [str(ROOT_DIR), str(API_SRC), str(ML_SRC), str(DATASET_SRC), str(FED_SR
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from tools.phase8.compatibility_checks.contract_matrix import SystemContractMatrix
-from tools.phase8.fault_injector.engine import FaultInjectionEngine
-from tools.phase8.metrics_collector.collector import PerformanceMetricsCollector
-from tools.phase8.scenario_runner.runner import ScenarioRunner
-from tools.phase8.evidence_generator.bundle import EvidenceBundleGenerator
+from tools.verification.compatibility_checks.contract_matrix import SystemContractMatrix
+from tools.verification.fault_injector.engine import FaultInjectionEngine
+from tools.verification.metrics_collector.collector import PerformanceMetricsCollector
+from tools.verification.scenario_runner.runner import ScenarioRunner
+from tools.verification.evidence_generator.bundle import EvidenceBundleGenerator
 
 
 def run_release_gates_evaluation() -> Dict[str, Any]:
@@ -105,7 +105,7 @@ def run_release_gates_evaluation() -> Dict[str, Any]:
             "status": "PARTIAL",
             "development_result": "PASS",
             "production_limitation": "SmartBFT 4-orderer consensus and 3-of-4 endorsement verified locally; multi-organization Fabric cloud network pending Phase 9.",
-            "evidence": "scripts/verify_phase7.py, Faults F19-F20",
+            "evidence": "scripts/verify_governance.py, Faults F19-F20",
         },
         "G11": {
             "name": "Supply Chain Security & Dual Signatures",
@@ -140,7 +140,7 @@ def run_release_gates_evaluation() -> Dict[str, Any]:
             "status": "PASS",
             "development_result": "PASS",
             "production_limitation": "Router, specialist timeouts, evidence fusion, and fallback to rules-only verified.",
-            "evidence": "Faults F06-F09, tests/phase5-integration/test_hierarchical_inference_flow.py",
+            "evidence": "Faults F06-F09, tests/hmd-integration/test_hierarchical_inference_flow.py",
         },
     }
 
@@ -217,7 +217,7 @@ def main() -> int:
     )
     print(f"[+] Cryptographic Evidence Bundle Generated: {manifest_path}")
 
-    # Emit root phase8_status.json
+    # Update consolidated milestone status
     status_doc = {
         "phase": 8,
         "phase_name": "Full-System Integration, Adversarial Testing, Reliability & CI/CD Verification",
@@ -265,11 +265,12 @@ def main() -> int:
         "total_verification_duration_seconds": round(time.perf_counter() - t_start, 2),
     }
 
-    status_file = ROOT_DIR / "phase8_status.json"
-    with open(status_file, "w", encoding="utf-8") as f:
-        json.dump(status_doc, f, indent=2)
+    status_file = ROOT_DIR / "artifacts" / "release" / "milestone_status.json"
+    status = json.loads(status_file.read_text(encoding="utf-8"))
+    status["verification"] = status_doc
+    status_file.write_text(json.dumps(status, indent=2), encoding="utf-8")
 
-    print(f"[+] Root Status Emitted: {status_file}")
+    print(f"[+] Verification Status Emitted: {status_file}")
     print("================================================================================")
     print("PHASE 8 SYSTEM INTEGRATION VERIFICATION: PASS (VERIFIED_FOR_DEVELOPMENT)")
     print("================================================================================")

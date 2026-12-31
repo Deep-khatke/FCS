@@ -1,4 +1,4 @@
-name: "Phase 8 — Cross-Component Contract Validation"
+name: "Verification — Cross-Component Contract Validation"
 
 on:
   push:
@@ -6,9 +6,9 @@ on:
     paths:
       - "packages/**"
       - "services/**"
-      - "tools/phase8/**"
+      - "tools/verification/**"
       - "tests/system/contracts/**"
-      - ".github/workflows/phase8-contract-validation.yml"
+      - ".github/workflows/verification-contract-validation.yml"
   pull_request:
     branches: ["main"]
 
@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: phase8-contract-${{ github.ref }}
+  group: verification-contract-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

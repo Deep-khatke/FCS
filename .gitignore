@@ -77,7 +77,7 @@ Thumbs.db
 # FCS local test output & scratch
 /scratch/
 /artifacts/*
-!/artifacts/phase11/
+!/artifacts/release/
 /data/local/
 /data/raw/
 /data/staging/

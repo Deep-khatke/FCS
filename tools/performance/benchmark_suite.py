@@ -31,7 +31,7 @@ from fcs_api.database import init_db, seed_demo_data
 from fcs_api.detection.service import DetectionService
 from fcs_api.telemetry.replay import ReplayCoordinator
 
-METRICS_DIR = ROOT_DIR / "artifacts" / "phase11" / "metrics"
+METRICS_DIR = ROOT_DIR / "artifacts" / "release" / "metrics"
 
 
 @dataclass

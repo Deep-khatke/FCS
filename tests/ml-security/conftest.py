@@ -7,7 +7,7 @@ import pytest
 
 
 def _load_ensure_fn():
-    helper_path = Path(__file__).resolve().parent.parent / "phase5-integration" / "conftest.py"
+    helper_path = Path(__file__).resolve().parent.parent / "hmd-integration" / "conftest.py"
     spec = importlib.util.spec_from_file_location("phase5_int_conftest", helper_path)
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
