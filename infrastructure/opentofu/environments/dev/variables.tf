@@ -13,7 +13,7 @@ variable "aws_region" {
 variable "tenant_ids" {
   description = "List of simulated rural ISP tenant identifiers"
   type        = list(string)
-  default     = [
+  default = [
     "tenant-isp-alpha",
     "tenant-isp-beta",
     "tenant-isp-gamma",

@@ -46,14 +46,14 @@ resource "aws_s3_bucket_policy" "enforce_tls" {
   bucket = aws_s3_bucket.telemetry_archive.id
 
   policy = jsonencode({
-    Version   = "2012-10-17"
+    Version = "2012-10-17"
     Statement = [
       {
         Sid       = "EnforceTLSRequestsOnly"
         Effect    = "Deny"
         Principal = "*"
         Action    = "s3:*"
-        Resource  = [
+        Resource = [
           aws_s3_bucket.telemetry_archive.arn,
           "${aws_s3_bucket.telemetry_archive.arn}/*"
         ]
