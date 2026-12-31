@@ -81,7 +81,7 @@ def _ensure_processed_artifacts() -> None:
 
     partitioner = FederatedPartitioner(client_count=7, seed=42)
     for regime in (PartitionRegime.IID, PartitionRegime.MODERATE_NON_IID):
-        reg_dir = PARTITIONS_DIR / regime.value
+        reg_dir = PARTITIONS_DIR / regime.value.lower()
         reg_dir.mkdir(parents=True, exist_ok=True)
         client_dfs, part_manifest = partitioner.partition(train_df, regime=regime)
         for cid, cdf in client_dfs.items():
