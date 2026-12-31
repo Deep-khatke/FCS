@@ -1,7 +1,6 @@
 """Exporter capability registry for common rural ISP router platforms."""
 
-from typing import Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class ExporterCapabilityProfile(BaseModel):

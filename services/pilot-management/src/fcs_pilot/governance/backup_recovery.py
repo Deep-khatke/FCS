@@ -3,11 +3,10 @@
 import hashlib
 import json
 import logging
-import os
-import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger("fcs_pilot.backup_recovery")

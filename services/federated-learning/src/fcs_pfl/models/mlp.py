@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-from typing import Any, List, Optional
 
 import numpy as np
 import torch
@@ -19,9 +18,9 @@ class TabularMLPNet(nn.Module):
     def __init__(
         self,
         input_dim: int = 14,
-        hidden_dims: Optional[List[int]] = None,
+        hidden_dims: list[int] | None = None,
         output_dim: int = 2,
-        num_classes: Optional[int] = None,
+        num_classes: int | None = None,
         dropout_rate: float = 0.2,
         use_group_norm: bool = False,
         use_batch_norm: bool = True,
@@ -31,7 +30,7 @@ class TabularMLPNet(nn.Module):
             output_dim = num_classes
 
         hidden_dims = hidden_dims or [64, 32]
-        layers: List[nn.Module] = []
+        layers: list[nn.Module] = []
 
         prev_dim = input_dim
         for h_dim in hidden_dims:
@@ -61,11 +60,11 @@ class TabularMLPNet(nn.Module):
     def get_parameter_count(self) -> int:
         return sum(p.numel() for p in self.parameters() if p.requires_grad)
 
-    def get_parameters(self) -> List[np.ndarray]:
+    def get_parameters(self) -> list[np.ndarray]:
         """Extract ordered parameter tensors as NumPy ndarrays for Flower transmission."""
         return [val.cpu().numpy() for _, val in self.state_dict().items()]
 
-    def set_parameters(self, parameters: List[np.ndarray]) -> None:
+    def set_parameters(self, parameters: list[np.ndarray]) -> None:
         """Restore parameter tensors from Flower ndarrays into PyTorch state_dict."""
         params_dict = zip(self.state_dict().keys(), parameters, strict=True)
         state_dict = {k: torch.tensor(v) for k, v in params_dict}
@@ -80,12 +79,12 @@ class TabularMLPNet(nn.Module):
         return hasher.hexdigest()
 
 
-def get_parameters(net: nn.Module) -> List[np.ndarray]:
+def get_parameters(net: nn.Module) -> list[np.ndarray]:
     """Extract ordered parameter tensors as NumPy ndarrays for Flower transmission."""
     return [val.cpu().numpy() for _, val in net.state_dict().items()]
 
 
-def set_parameters(net: nn.Module, parameters: List[np.ndarray]) -> None:
+def set_parameters(net: nn.Module, parameters: list[np.ndarray]) -> None:
     """Restore parameter tensors from Flower ndarrays into PyTorch state_dict."""
     params_dict = zip(net.state_dict().keys(), parameters, strict=True)
     state_dict = {k: torch.tensor(v) for k, v in params_dict}

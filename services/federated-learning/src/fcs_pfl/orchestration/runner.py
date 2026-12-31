@@ -13,11 +13,9 @@ import os
 import time
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
-import numpy as np
 import psutil
-import torch
 from flwr.common import (
     Code,
     EvaluateIns,
@@ -35,7 +33,7 @@ from flwr.server.client_proxy import ClientProxy
 from flwr.server.server import Server
 
 from fcs_pfl.admission.validator import LOCKED_FEATURE_SCHEMA_DIGEST, ParticipantAdmissionValidator
-from fcs_pfl.aggregation.secagg import SecAggConfig, SecAggProtocolSimulator
+from fcs_pfl.aggregation.secagg import SecAggProtocolSimulator
 from fcs_pfl.artifacts.candidate import CandidateModelRegistry
 from fcs_pfl.checkpoints.manager import CheckpointManager
 from fcs_pfl.client.client import FCSFlowerClient
@@ -59,27 +57,27 @@ class LocalFlowerClientProxy(ClientProxy):
         super().__init__(cid)
         self.client = client
 
-    def get_properties(self, ins: Any, timeout: Optional[float], group_id: Optional[int]) -> Any:
+    def get_properties(self, ins: Any, timeout: float | None, group_id: int | None) -> Any:
         return None
 
-    def get_parameters(self, ins: GetParametersIns, timeout: Optional[float], group_id: Optional[int]) -> GetParametersRes:
+    def get_parameters(self, ins: GetParametersIns, timeout: float | None, group_id: int | None) -> GetParametersRes:
         params = self.client.get_parameters(ins.config)
         return GetParametersRes(Status(Code.OK, ""), ndarrays_to_parameters(params))
 
-    def fit(self, ins: FitIns, timeout: Optional[float], group_id: Optional[int]) -> FitRes:
+    def fit(self, ins: FitIns, timeout: float | None, group_id: int | None) -> FitRes:
         params = parameters_to_ndarrays(ins.parameters)
         res_params, num_samples, metrics = self.client.fit(params, ins.config)
         return FitRes(Status(Code.OK, ""), ndarrays_to_parameters(res_params), num_samples, metrics)
 
-    def evaluate(self, ins: EvaluateIns, timeout: Optional[float], group_id: Optional[int]) -> EvaluateRes:
+    def evaluate(self, ins: EvaluateIns, timeout: float | None, group_id: int | None) -> EvaluateRes:
         params = parameters_to_ndarrays(ins.parameters)
         loss, num_samples, metrics = self.client.evaluate(params, ins.config)
         return EvaluateRes(Status(Code.OK, ""), float(loss), num_samples, metrics)
 
-    def reconnect(self, ins: Any, timeout: Optional[float], group_id: Optional[int]) -> Any:
+    def reconnect(self, ins: Any, timeout: float | None, group_id: int | None) -> Any:
         return None
 
-    def disconnect(self, ins: Any, timeout: Optional[float], group_id: Optional[int]) -> Any:
+    def disconnect(self, ins: Any, timeout: float | None, group_id: int | None) -> Any:
         return None
 
 
@@ -88,7 +86,7 @@ class FederationRunner:
 
     def __init__(
         self,
-        job_id: Optional[str] = None,
+        job_id: str | None = None,
         accountant_db_path: Path = Path("artifacts/federation/privacy_accountant.db"),
     ) -> None:
         self.job_id = job_id or f"pfl_job_{int(time.time())}"
@@ -108,8 +106,8 @@ class FederationRunner:
         num_participants: int = 7,
         reconstruction_threshold: int = 5,
         equal_isp_weighting: bool = True,
-        use_dp: Optional[bool] = None,
-        use_secagg: Optional[bool] = None,
+        use_dp: bool | None = None,
+        use_secagg: bool | None = None,
         epsilon_target: float = 2.0,
         delta_target: float = 1e-5,
         noise_multiplier: float = 1.0,
@@ -117,9 +115,9 @@ class FederationRunner:
         batch_size: int = 64,
         local_epochs: int = 1,
         learning_rate: float = 0.001,
-        simulated_dropouts: Optional[List[str]] = None,
+        simulated_dropouts: list[str] | None = None,
         register_candidate: bool = True,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Execute a full federated learning training run."""
         start_time = time.time()
         process = psutil.Process(os.getpid())
@@ -158,11 +156,11 @@ class FederationRunner:
         )
         base_model_digest = global_model.compute_model_digest()
 
-        round_summaries: List[Dict[str, Any]] = []
+        round_summaries: list[dict[str, Any]] = []
         final_state = "COMPLETED"
-        aborted_reason: Optional[str] = None
+        aborted_reason: str | None = None
         bytes_transmitted = 0
-        client_validators: Dict[str, ParticipantAdmissionValidator] = {
+        client_validators: dict[str, ParticipantAdmissionValidator] = {
             pid: ParticipantAdmissionValidator(tenant_id=pid) for pid in cohort
         }
 

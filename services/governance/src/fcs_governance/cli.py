@@ -6,19 +6,13 @@ FCS Architecture v1.2 | Phase 7 Consortium Governance.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
-from typing import List
 
 from .contracts.manifest import CanonicalManifestBody
-from .contracts.models import ApprovalRole, EndorsementRecord, GovernanceOrg, RevocationReason
 from .crypto.dual_signer import DualSigner
 from .fabric.ledger_mock import MockFabricLedger
 from .fabric.outbox import AuditOutboxRelay
 from .fabric.topology import CONSORTIUM_ORGANIZATIONS
-from .workflow.approval import ReleaseApprovalEngine
-from .workflow.promotion import ModelPromotionPipeline
-from .workflow.rollback import ModelRollbackEngine
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -121,7 +115,7 @@ def handle_crypto_test() -> int:
     return 0
 
 
-def main(argv: List[str] | None = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 

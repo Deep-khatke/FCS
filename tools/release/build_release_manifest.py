@@ -6,11 +6,11 @@ SBOM, configurations), builds an RFC 8785 canonical manifest, and dual-signs
 using ECDSA P-256 and ML-DSA-65 post-quantum signatures.
 """
 
-from datetime import UTC, datetime, timedelta
 import hashlib
 import json
-from pathlib import Path
 import sys
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 GOV_SRC = ROOT_DIR / "services" / "governance" / "src"
@@ -55,7 +55,7 @@ def main() -> int:
     # Compute master aggregate artifact digest
     aggregate_hasher = hashlib.sha384()
     for rel_path, digest in sorted(artifact_digests.items()):
-        aggregate_hasher.update(f"{rel_path}:{digest}".encode("utf-8"))
+        aggregate_hasher.update(f"{rel_path}:{digest}".encode())
     master_artifact_digest = aggregate_hasher.hexdigest()
 
     now = datetime.now(UTC)

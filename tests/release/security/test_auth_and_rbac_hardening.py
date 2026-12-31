@@ -1,16 +1,15 @@
 """Phase 11: Authentication & Authorization Security Hardening Tests."""
 
 from datetime import timedelta
-from fastapi.testclient import TestClient
-import pytest
 
+import pytest
+from fastapi.testclient import TestClient
 from fcs_api.app import app
 from fcs_api.auth.service import (
     create_access_token,
     decode_access_token,
     is_token_revoked,
     reset_failed_attempts,
-    revoke_token,
 )
 from fcs_api.config import settings
 

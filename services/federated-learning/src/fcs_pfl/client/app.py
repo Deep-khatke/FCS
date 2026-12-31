@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Dict, List, Optional
+from collections.abc import Callable
 
 from flwr.app.message.context import Context
 from flwr.client import Client, ClientApp
 from flwr.client.mod import secaggplus_mod
 
-from fcs_pfl.admission.validator import ParticipantAdmissionValidator
 from fcs_pfl.client.client import FCSFlowerClient
 from fcs_pfl.contracts.manifests import RoundManifest
 from fcs_pfl.privacy.accountant import PrivacyAccountant
@@ -30,8 +29,8 @@ def make_client_fn(
     batch_size: int = 64,
     local_epochs: int = 1,
     learning_rate: float = 0.001,
-    accountant: Optional[PrivacyAccountant] = None,
-    manifest: Optional[RoundManifest] = None,
+    accountant: PrivacyAccountant | None = None,
+    manifest: RoundManifest | None = None,
 ) -> Callable[[Context], Client]:
     """Generate a client_fn callback for Flower ClientApp."""
 
@@ -87,8 +86,8 @@ def create_client_app(
     batch_size: int = 64,
     local_epochs: int = 1,
     learning_rate: float = 0.001,
-    accountant: Optional[PrivacyAccountant] = None,
-    manifest: Optional[RoundManifest] = None,
+    accountant: PrivacyAccountant | None = None,
+    manifest: RoundManifest | None = None,
 ) -> ClientApp:
     """Build a configured Flower ClientApp.
 

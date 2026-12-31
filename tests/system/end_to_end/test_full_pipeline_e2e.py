@@ -7,15 +7,16 @@ Synthetic Telemetry -> Stream Adapter -> Feature Window -> FCS-HMD Multi-Model I
 
 import uuid
 from datetime import UTC, datetime
-import pytest
 
-from packages.contracts.flow_event import FlowEvent
-from adapters.memory.sink import MemoryStreamSink
-from fcs_api.database import init_db, seed_demo_data, get_db
+import pytest
+from fcs_api.database import seed_demo_data
 from fcs_api.detection.service import DetectionService
-from fcs_api.incidents.manager import IncidentManager
-from fcs_api.response.policy import ResponsePolicyEngine, ResponsePolicyError
 from fcs_api.firewall.simulator import FirewallSimulator
+from fcs_api.incidents.manager import IncidentManager
+from fcs_api.response.policy import ResponsePolicyEngine
+
+from adapters.memory.sink import MemoryStreamSink
+from packages.contracts.flow_event import FlowEvent
 from tools.verification.scenario_runner.runner import ScenarioRunner
 
 

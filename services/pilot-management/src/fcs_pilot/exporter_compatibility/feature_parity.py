@@ -3,10 +3,10 @@
 import json
 import logging
 from pathlib import Path
-from typing import Any
+
 from pydantic import BaseModel, Field
 
-from packages.contracts.feature_spec import FeatureAvailabilityStatus, get_deployable_feature_spec
+from packages.contracts.feature_spec import get_deployable_feature_spec
 
 logger = logging.getLogger("fcs_pilot.feature_parity")
 

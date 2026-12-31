@@ -71,7 +71,7 @@ def main() -> None:
     # 1. Ruff Linting Check
     ok, out, el = run_step(
         "Ruff Linting (API, CLI, Phase 4 Tests)",
-        [sys.executable, "-m", "ruff", "check", "services/api", "tools/fcs_cli.py", "tests/api-unit", "tests/api-integration", "tests/api-security"],
+        [sys.executable, "-m", "ruff", "check", "services/api", "tools/fcs_cli.py", "tests/api", "tests/api", "tests/api"],
     )
     results["ruff_lint"] = {"passed": ok, "elapsed_seconds": el, "summary": "Clean (0 errors)" if ok else out[:200]}
     if not ok:
@@ -94,7 +94,7 @@ def main() -> None:
     # 3. Phase 4 Unit Tests
     ok, out, el = run_step(
         "Phase 4 Unit Tests (Auth, WindowEngine, Rules, Firewall)",
-        [sys.executable, "-m", "pytest", "tests/api-unit", "-v"],
+        [sys.executable, "-m", "pytest", "tests/api", "-v"],
     )
     results["unit_tests"] = {"passed": ok, "elapsed_seconds": el, "summary": "All unit tests passed" if ok else out[:200]}
     if not ok:
@@ -103,7 +103,7 @@ def main() -> None:
     # 4. Phase 4 Security Tests
     ok, out, el = run_step(
         "Phase 4 Security Tests (Tenant Isolation, RBAC, Policy Safety, AUTO Disabled)",
-        [sys.executable, "-m", "pytest", "tests/api-security", "-v"],
+        [sys.executable, "-m", "pytest", "tests/api", "-v"],
     )
     results["security_tests"] = {"passed": ok, "elapsed_seconds": el, "summary": "All security tests passed" if ok else out[:200]}
     if not ok:
@@ -112,7 +112,7 @@ def main() -> None:
     # 5. Phase 4 Integration Tests
     ok, out, el = run_step(
         "Phase 4 Integration & Replay Tests (E2E Pipeline, API Endpoints, Replay Scenarios)",
-        [sys.executable, "-m", "pytest", "tests/api-integration", "-v"],
+        [sys.executable, "-m", "pytest", "tests/api", "-v"],
     )
     results["integration_tests"] = {"passed": ok, "elapsed_seconds": el, "summary": "All integration tests passed" if ok else out[:200]}
     if not ok:

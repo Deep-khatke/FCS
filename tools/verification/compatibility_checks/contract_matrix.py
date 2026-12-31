@@ -3,11 +3,9 @@ Phase 8 Contract Compatibility Matrix and Interface Verifier.
 Validates all 20 adjacent component interfaces in FCS Architecture v1.2.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Dict, List, Optional
-import hashlib
-import json
+from typing import Any
 
 
 class InterfaceStatus(str, Enum):
@@ -23,10 +21,10 @@ class InterfaceContract:
     producer: str
     consumer: str
     contract_version: str
-    required_fields: List[str]
-    allowed_optional_fields: List[str]
+    required_fields: list[str]
+    allowed_optional_fields: list[str]
     identity_scope: str
-    feature_schema_digest: Optional[str]
+    feature_schema_digest: str | None
     validation_rule: str
     error_behavior: str
     retry_behavior: str
@@ -43,9 +41,9 @@ class SystemContractMatrix:
     LOCKED_FEATURE_SCHEMA_DIGEST = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
     def __init__(self) -> None:
-        self.contracts: Dict[str, InterfaceContract] = self._build_contracts()
+        self.contracts: dict[str, InterfaceContract] = self._build_contracts()
 
-    def _build_contracts(self) -> Dict[str, InterfaceContract]:
+    def _build_contracts(self) -> dict[str, InterfaceContract]:
         contracts = {
             "INT-01": InterfaceContract(
                 interface_id="INT-01",
@@ -93,7 +91,7 @@ class SystemContractMatrix:
                 retry_behavior="None (tumbling window closes monotonically)",
                 idempotency_policy="Window UUID per tenant + start_time",
                 security_boundary="Tenant-isolated window buffer",
-                test_coverage="tests/api-unit/test_window_engine.py",
+                test_coverage="tests/api/test_window_engine.py",
             ),
             "INT-04": InterfaceContract(
                 interface_id="INT-04",
@@ -141,7 +139,7 @@ class SystemContractMatrix:
                 retry_behavior="Circuit breaker; trip after 3 timeouts",
                 idempotency_policy="Deterministic inference over immutable weights",
                 security_boundary="Model Inference Engine",
-                test_coverage="tests/hmd-unit/test_hmd_models.py",
+                test_coverage="tests/hmd/test_hmd_models.py",
             ),
             "INT-07": InterfaceContract(
                 interface_id="INT-07",
@@ -157,7 +155,7 @@ class SystemContractMatrix:
                 retry_behavior="None",
                 idempotency_policy="ModelScore ID per window",
                 security_boundary="Hierarchical Decision Router",
-                test_coverage="tests/hmd-unit/test_model_router.py",
+                test_coverage="tests/hmd/test_model_router.py",
             ),
             "INT-08": InterfaceContract(
                 interface_id="INT-08",
@@ -173,7 +171,7 @@ class SystemContractMatrix:
                 retry_behavior="None; never stall detection plane",
                 idempotency_policy="Window ID scoped routing",
                 security_boundary="Tenant Specialist Sandbox",
-                test_coverage="tests/hmd-security/test_hmd_tenant_isolation.py",
+                test_coverage="tests/hmd/test_hmd_tenant_isolation.py",
             ),
             "INT-09": InterfaceContract(
                 interface_id="INT-09",
@@ -189,7 +187,7 @@ class SystemContractMatrix:
                 retry_behavior="None",
                 idempotency_policy="Fusion result bound to window UUID",
                 security_boundary="Evidence Fusion Engine",
-                test_coverage="tests/hmd-unit/test_evidence_fusion.py",
+                test_coverage="tests/hmd/test_evidence_fusion.py",
             ),
             "INT-10": InterfaceContract(
                 interface_id="INT-10",
@@ -205,7 +203,7 @@ class SystemContractMatrix:
                 retry_behavior="Transactional DB commit with retry",
                 idempotency_policy="Unique index on (tenant_id, deduplication_key)",
                 security_boundary="Incident Management Boundary",
-                test_coverage="tests/api-integration/test_end_to_end_pipeline.py",
+                test_coverage="tests/api/test_end_to_end_pipeline.py",
             ),
             "INT-11": InterfaceContract(
                 interface_id="INT-11",
@@ -221,7 +219,7 @@ class SystemContractMatrix:
                 retry_behavior="Immediate retry up to 3 times with exponential backoff",
                 idempotency_policy="Primary key incident_id UUID",
                 security_boundary="Storage / Database Boundary",
-                test_coverage="tests/api-unit/test_auth_service.py",
+                test_coverage="tests/api/test_auth_service.py",
             ),
             "INT-12": InterfaceContract(
                 interface_id="INT-12",
@@ -237,7 +235,7 @@ class SystemContractMatrix:
                 retry_behavior="Frontend polling / exponential retry on 503",
                 idempotency_policy="GET idempotent; POST with X-Idempotency-Key",
                 security_boundary="REST API / Web Frontend Boundary",
-                test_coverage="tests/api-integration/test_api_endpoints.py",
+                test_coverage="tests/api/test_api_endpoints.py",
             ),
             "INT-13": InterfaceContract(
                 interface_id="INT-13",
@@ -253,7 +251,7 @@ class SystemContractMatrix:
                 retry_behavior="Explicit analyst resubmission only",
                 idempotency_policy="Unique idempotency key per action request",
                 security_boundary="Human-in-the-Loop Safety Barrier",
-                test_coverage="tests/api-security/test_response_policy_safety.py",
+                test_coverage="tests/api/test_response_policy_safety.py",
             ),
             "INT-14": InterfaceContract(
                 interface_id="INT-14",
@@ -269,7 +267,7 @@ class SystemContractMatrix:
                 retry_behavior="Bounded retry on simulator lock; state verify query",
                 idempotency_policy="Rule hash in simulated iptables table",
                 security_boundary="Firewall Simulation Barrier",
-                test_coverage="tests/api-unit/test_firewall_simulator.py",
+                test_coverage="tests/api/test_firewall_simulator.py",
             ),
             "INT-15": InterfaceContract(
                 interface_id="INT-15",
@@ -285,7 +283,7 @@ class SystemContractMatrix:
                 retry_behavior="Next federated round creates new candidate",
                 idempotency_policy="Candidate ID immutable",
                 security_boundary="Federation-to-Registry Boundary",
-                test_coverage="tests/federation-integration/test_candidate_registry.py",
+                test_coverage="tests/federation/test_candidate_registry.py",
             ),
             "INT-16": InterfaceContract(
                 interface_id="INT-16",
@@ -301,7 +299,7 @@ class SystemContractMatrix:
                 retry_behavior="Re-submission under new candidate sequence",
                 idempotency_policy="One active review per candidate",
                 security_boundary="Two-Person Integrity Governance Barrier",
-                test_coverage="tests/governance-unit/test_approval_workflow.py",
+                test_coverage="tests/governance/test_approval_workflow.py",
             ),
             "INT-17": InterfaceContract(
                 interface_id="INT-17",
@@ -317,7 +315,7 @@ class SystemContractMatrix:
                 retry_behavior="Re-sign with active trust store keys",
                 idempotency_policy="Deterministic canonical digest",
                 security_boundary="Cryptographic Trust Store",
-                test_coverage="tests/governance-unit/test_dual_signature.py",
+                test_coverage="tests/governance/test_dual_signature.py",
             ),
             "INT-18": InterfaceContract(
                 interface_id="INT-18",
@@ -333,7 +331,7 @@ class SystemContractMatrix:
                 retry_behavior="Transactional SQLite outbox auto-reconciliation",
                 idempotency_policy="Unique tx_id commitment",
                 security_boundary="Consortium Blockchain Ledger Boundary",
-                test_coverage="tests/governance-security/test_endorsement_policy.py",
+                test_coverage="tests/governance/test_endorsement_policy.py",
             ),
             "INT-19": InterfaceContract(
                 interface_id="INT-19",
@@ -349,7 +347,7 @@ class SystemContractMatrix:
                 retry_behavior="Query ledger state on next activation trigger",
                 idempotency_policy="Monotonic release sequence increment",
                 security_boundary="Model Activation Gate",
-                test_coverage="tests/governance-security/test_release_security.py",
+                test_coverage="tests/governance/test_release_security.py",
             ),
             "INT-20": InterfaceContract(
                 interface_id="INT-20",
@@ -365,12 +363,12 @@ class SystemContractMatrix:
                 retry_behavior="Tenant administrator toggles activation state",
                 idempotency_policy="Tenant activation state table",
                 security_boundary="Tenant Sovereignty Boundary",
-                test_coverage="tests/hmd-integration/test_detection_bundle_management.py",
+                test_coverage="tests/hmd/test_detection_bundle_management.py",
             ),
         }
         return contracts
 
-    def verify_all_contracts(self) -> Dict[str, Any]:
+    def verify_all_contracts(self) -> dict[str, Any]:
         """Verify the health and compatibility of all 20 adjacent contracts."""
         results = {}
         all_compatible = True

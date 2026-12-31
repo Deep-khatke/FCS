@@ -6,8 +6,8 @@ FCS Architecture v1.2 | Zero-Cost Invariant: ₹0 / $0
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Dict, Optional, Tuple
+from datetime import UTC, datetime
+
 from cryptography.hazmat.primitives.asymmetric import ec
 
 from ..contracts.manifest import (
@@ -32,7 +32,7 @@ class DualSigner:
         self,
         ecdsa_private_key: ec.EllipticCurvePrivateKey,
         mldsa_secret_key: bytes,
-        mldsa_public_key: Optional[bytes] = None,
+        mldsa_public_key: bytes | None = None,
     ):
         if mldsa_secret_key and not mldsa_public_key:
             raise ValueError(
@@ -45,7 +45,7 @@ class DualSigner:
         self.mldsa_public_key = mldsa_public_key if mldsa_public_key is not None else b""
 
     @classmethod
-    def create_ephemeral_dev_signer(cls) -> Tuple[DualSigner, Dict[str, str]]:
+    def create_ephemeral_dev_signer(cls) -> tuple[DualSigner, dict[str, str]]:
         """Create an ephemeral signer with fresh keypairs for testing/development."""
         ecdsa_priv, ecdsa_pub = ConventionalSigner.generate_keypair()
         mldsa_pub, mldsa_priv = PostQuantumSigner.generate_keypair()
@@ -97,10 +97,10 @@ class DualSigner:
     @staticmethod
     def verify_manifest(
         manifest: DualSignedReleaseManifest,
-        expected_artifact_digest: Optional[str] = None,
+        expected_artifact_digest: str | None = None,
         check_validity_window: bool = True,
-        trusted_ecdsa_key_hex: Optional[str] = None,
-        trusted_mldsa_key_hex: Optional[str] = None,
+        trusted_ecdsa_key_hex: str | None = None,
+        trusted_mldsa_key_hex: str | None = None,
     ) -> bool:
         """
         Strictly verify both conventional and post-quantum signatures over canonical bytes.
@@ -123,7 +123,7 @@ class DualSigner:
 
         # 2. Check validity interval
         if check_validity_window:
-            now_iso = datetime.now(timezone.utc).isoformat()
+            now_iso = datetime.now(UTC).isoformat()
             if now_iso < manifest.body.validity_interval_start:
                 raise DualSignatureVerificationError(
                     f"Manifest validity window has not started: {manifest.body.validity_interval_start}"

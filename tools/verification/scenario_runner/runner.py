@@ -5,15 +5,15 @@ incident generation, and manual response execution for multi-tenant scenarios.
 FCS Architecture v1.2 | Zero-Cost Invariant: ₹0 / $0
 """
 
+# Sys path initialization
+import sys
+import time
+import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-import time
-from typing import Any, Dict, List, Optional
-import uuid
+from typing import Any
 
-# Sys path initialization
-import sys
 _ROOT = Path(__file__).resolve().parent.parent.parent.parent
 for _p in [
     _ROOT,
@@ -27,13 +27,13 @@ for _p in [
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from packages.contracts.flow_event import FlowEvent
-from adapters.memory.sink import MemoryStreamSink
-from fcs_api.database import init_db, get_db, seed_demo_data
+from fcs_api.database import seed_demo_data
 from fcs_api.detection.service import DetectionService
 from fcs_api.incidents.manager import IncidentManager
 from fcs_api.response.policy import ResponsePolicyEngine
-from fcs_api.firewall.simulator import FirewallSimulator
+
+from adapters.memory.sink import MemoryStreamSink
+from packages.contracts.flow_event import FlowEvent
 
 
 @dataclass
@@ -47,7 +47,7 @@ class ScenarioRunResult:
     actions_rolled_back: int
     duration_seconds: float
     success: bool
-    evidence: Dict[str, Any] = field(default_factory=dict)
+    evidence: dict[str, Any] = field(default_factory=dict)
 
 
 class ScenarioRunner:
@@ -188,7 +188,7 @@ class ScenarioRunner:
             },
         )
 
-    def run_all(self) -> Dict[str, Any]:
+    def run_all(self) -> dict[str, Any]:
         """Run all configured scenario suites."""
         scenarios = [
             ("SCENARIO_NORMAL_TELEMETRY", "rural-isp-alpha", 200, False, "benign"),

@@ -1,7 +1,6 @@
 """Phase 11: API Contracts, Security Headers, and Prometheus Metrics Tests."""
 
 from fastapi.testclient import TestClient
-
 from fcs_api.app import app
 
 client = TestClient(app)

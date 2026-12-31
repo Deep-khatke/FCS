@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from typing import Optional
 
 from flwr.app.message.context import Context
 from flwr.compat.server.serverapp_components import ServerAppComponents
@@ -16,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 def create_server_app(
-    strategy: Optional[FCSFedAvgStrategy] = None,
+    strategy: FCSFedAvgStrategy | None = None,
     num_rounds: int = 3,
     use_secagg: bool = False,
     num_shares: int = 7,

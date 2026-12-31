@@ -1,18 +1,12 @@
 """Command Line Interface for FCS Phase 9 Pilot Management."""
 
 import argparse
-import json
 import sys
-from pathlib import Path
 
-from .exporter_compatibility.checker import ExporterCompatibilityChecker
 from .exporter_compatibility.feature_parity import FeatureParityValidator
 from .exporter_compatibility.registry import ExporterCapabilityRegistry
-from .metrics.false_alert_meter import FalseAlertMeter
-from .metrics.model_evaluator import RealisticModelEvaluator
 from .onboarding.models import EnvironmentMode, NetworkScope, OnboardingStatus, PilotProfile
 from .onboarding.state_machine import OnboardingStateMachine
-from .operations.rural_degradation import RuralNetworkSimulator
 from .readiness.gates_evaluator import PilotReadinessEvaluator
 from .shadow_monitoring.engine import ShadowMonitoringEngine
 from .shadow_monitoring.seven_day_evaluator import SevenDayEvaluator

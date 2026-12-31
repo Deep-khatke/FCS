@@ -1,8 +1,7 @@
 """Phase 11: Response Safety, Protected Targets, and Firewall Simulator Tests."""
 
-from fastapi.testclient import TestClient
 import pytest
-
+from fastapi.testclient import TestClient
 from fcs_api.app import app
 from fcs_api.database import get_db
 

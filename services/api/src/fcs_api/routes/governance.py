@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, HTTPException, Query, status
+from typing import Any
+
+from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 
 # Ensure governance package is on path
@@ -52,7 +53,7 @@ class RevocationSubmissionRequest(BaseModel):
     revoker_identity: str
     reason: RevocationReason
     details: str
-    endorsements: List[Dict[str, Any]] = Field(default_factory=list)
+    endorsements: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class TenantActivationRequest(BaseModel):
@@ -68,7 +69,7 @@ class TenantRollbackRequest(BaseModel):
 
 
 @router.get("/v1/governance/status")
-async def get_governance_status() -> Dict[str, Any]:
+async def get_governance_status() -> dict[str, Any]:
     """Retrieve consortium governance health, orderer status, and outbox metrics."""
     health = _outage_mgr.get_governance_health()
     return {
@@ -85,7 +86,7 @@ async def get_governance_status() -> Dict[str, Any]:
 
 
 @router.get("/v1/governance/organizations")
-async def get_governance_organizations() -> List[Dict[str, Any]]:
+async def get_governance_organizations() -> list[dict[str, Any]]:
     """List the 4 consortium governing organizations and their MSP identities."""
     return [
         {
@@ -99,13 +100,13 @@ async def get_governance_organizations() -> List[Dict[str, Any]]:
 
 
 @router.get("/v1/governance/releases")
-async def list_governance_releases() -> List[Dict[str, Any]]:
+async def list_governance_releases() -> list[dict[str, Any]]:
     """List all model releases committed to the consortium ledger."""
     return _ledger.list_releases()
 
 
 @router.get("/v1/governance/releases/{release_id}")
-async def get_governance_release(release_id: str) -> Dict[str, Any]:
+async def get_governance_release(release_id: str) -> dict[str, Any]:
     """Retrieve details of a specific model release by ID."""
     rel = _ledger.query_release(release_id)
     if not rel:
@@ -117,7 +118,7 @@ async def get_governance_release(release_id: str) -> Dict[str, Any]:
 
 
 @router.get("/v1/governance/releases/{release_id}/ledger-status")
-async def get_release_ledger_status(release_id: str) -> Dict[str, Any]:
+async def get_release_ledger_status(release_id: str) -> dict[str, Any]:
     """Retrieve Fabric ledger commitment metadata and block number."""
     rel = _ledger.query_release(release_id)
     if not rel:
@@ -137,7 +138,7 @@ async def get_release_ledger_status(release_id: str) -> Dict[str, Any]:
 
 
 @router.get("/v1/governance/revocations")
-async def list_revocations() -> List[Dict[str, Any]]:
+async def list_revocations() -> list[dict[str, Any]]:
     """List all model revocations on the consortium ledger."""
     with _ledger._get_connection() as conn:
         cursor = conn.cursor()
@@ -146,7 +147,7 @@ async def list_revocations() -> List[Dict[str, Any]]:
 
 
 @router.get("/v1/governance/audit-batches")
-async def list_audit_batches() -> List[Dict[str, Any]]:
+async def list_audit_batches() -> list[dict[str, Any]]:
     """List all privacy-preserving Merkle audit-batch commitments."""
     with _ledger._get_connection() as conn:
         cursor = conn.cursor()
@@ -155,7 +156,7 @@ async def list_audit_batches() -> List[Dict[str, Any]]:
 
 
 @router.get("/v1/crypto/trusted-keys")
-async def list_trusted_keys() -> List[Dict[str, Any]]:
+async def list_trusted_keys() -> list[dict[str, Any]]:
     """Retrieve trusted public key anchors for conventional and post-quantum algorithms."""
     return [k.model_dump() for k in _trust_store.list_keys()]
 
@@ -164,13 +165,14 @@ async def list_trusted_keys() -> List[Dict[str, Any]]:
 async def revoke_release_endpoint(
     release_id: str,
     req: RevocationSubmissionRequest,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Revoke an active or committed model release."""
     rel = _ledger.query_release(release_id)
     if not rel:
         raise HTTPException(status_code=404, detail="Release not found")
 
-    import uuid, hashlib
+    import hashlib
+    import uuid
     rev_id = f"rev-{uuid.uuid4().hex[:12]}"
     digest = hashlib.sha384(f"{rev_id}:{release_id}:{req.reason.value}".encode()).hexdigest()
 
@@ -206,7 +208,7 @@ async def revoke_release_endpoint(
 
 
 @router.post("/v1/tenant-model/activate")
-async def activate_tenant_model(req: TenantActivationRequest) -> Dict[str, Any]:
+async def activate_tenant_model(req: TenantActivationRequest) -> dict[str, Any]:
     """Tenant explicitly authorizes local activation of an eligible release."""
     return {
         "tenant_id": req.tenant_id,

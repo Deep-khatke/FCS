@@ -6,16 +6,15 @@ Validates database schema, incident consistency, privacy-accounting preservation
 model revocation preservation, and measures Recovery Time Objective (RTO).
 """
 
-from dataclasses import asdict, dataclass
-from datetime import UTC, datetime
 import json
-from pathlib import Path
 import shutil
 import sqlite3
 import sys
 import tarfile
 import tempfile
 import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parents[2]

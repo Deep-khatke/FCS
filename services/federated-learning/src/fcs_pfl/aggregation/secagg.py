@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -28,7 +28,7 @@ class SecAggConfig:
     modulus_range: int = 4294967296  # 2^32
     timeout_seconds: float = 60.0
 
-    def validate(self) -> Tuple[bool, Optional[str]]:
+    def validate(self) -> tuple[bool, str | None]:
         """Validate parameter invariants for SecAgg+."""
         if self.reconstruction_threshold < 1:
             return False, "Reconstruction threshold must be at least 1"
@@ -50,13 +50,13 @@ class SecAggProtocolSimulator:
     and threshold failure aborts without requiring network sockets.
     """
 
-    def __init__(self, config: Optional[SecAggConfig] = None) -> None:
+    def __init__(self, config: SecAggConfig | None = None) -> None:
         self.config = config or SecAggConfig()
         is_valid, err = self.config.validate()
         if not is_valid:
             raise ValueError(f"Invalid SecAggConfig: {err}")
 
-    def quantize(self, weights: List[np.ndarray]) -> List[np.ndarray]:
+    def quantize(self, weights: list[np.ndarray]) -> list[np.ndarray]:
         """Quantize floating point weights into integer representations bounded by clipping_range."""
         quantized = []
         clip_r = self.config.clipping_range
@@ -71,9 +71,9 @@ class SecAggProtocolSimulator:
 
     def dequantize(
         self,
-        quantized_sum: List[np.ndarray],
+        quantized_sum: list[np.ndarray],
         num_active_clients: int,
-    ) -> List[np.ndarray]:
+    ) -> list[np.ndarray]:
         """Dequantize accumulated integer representations back to floating point averages."""
         dequantized = []
         clip_r = self.config.clipping_range
@@ -90,8 +90,8 @@ class SecAggProtocolSimulator:
 
     def measure_quantization_error(
         self,
-        weights: List[np.ndarray],
-    ) -> Dict[str, float]:
+        weights: list[np.ndarray],
+    ) -> dict[str, float]:
         """Measure max and mean absolute error introduced by clipping and quantization."""
         q = self.quantize(weights)
         dq = self.dequantize(q, num_active_clients=1)
@@ -110,9 +110,9 @@ class SecAggProtocolSimulator:
 
     def simulate_aggregation(
         self,
-        client_updates: Dict[str, List[np.ndarray]],
-        dropped_clients: Optional[List[str]] = None,
-    ) -> Tuple[Optional[List[np.ndarray]], Dict[str, Any]]:
+        client_updates: dict[str, list[np.ndarray]],
+        dropped_clients: list[str] | None = None,
+    ) -> tuple[list[np.ndarray] | None, dict[str, Any]]:
         """Simulate secure aggregation with dropouts and check threshold enforcement."""
         dropped = set(dropped_clients or [])
         active_clients = [pid for pid in client_updates if pid not in dropped]

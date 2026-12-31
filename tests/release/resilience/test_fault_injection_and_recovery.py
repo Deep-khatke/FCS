@@ -1,9 +1,8 @@
 """Phase 11: Fault Injection, Graceful Degradation, and Recovery Tests."""
 
-from pathlib import Path
-import pytest
 
 from fcs_api.detection.service import DetectionService
+
 from tools.backups.backup_manager import BackupManager
 from tools.recovery.restore_validator import RestoreValidator
 

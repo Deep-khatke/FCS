@@ -5,9 +5,10 @@ Architecture Version: 1.2.0 | Zero-Cost Invariant: ₹0 / $0
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 from .state import ReleaseState
@@ -37,8 +38,8 @@ class ApprovalRecord(BaseModel):
     governing_org: GovernanceOrg
     approved: bool
     comments: str = ""
-    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    signature: Optional[str] = None
+    timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
+    signature: str | None = None
 
 
 class EndorsementRecord(BaseModel):
@@ -47,7 +48,7 @@ class EndorsementRecord(BaseModel):
     org: GovernanceOrg
     endorser_cert_id: str
     endorsement_signature_hex: str
-    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 class ReleaseRecord(BaseModel):
@@ -59,13 +60,13 @@ class ReleaseRecord(BaseModel):
     policy_version: str = "1.2.0"
     model_lineage_ref: str
     status: ReleaseState = ReleaseState.CANDIDATE
-    approvals: List[ApprovalRecord] = Field(default_factory=list)
-    endorsements: List[EndorsementRecord] = Field(default_factory=list)
-    dual_signed_manifest: Optional[Dict[str, Any]] = None
-    ledger_tx_id: Optional[str] = None
-    committed_at: Optional[str] = None
-    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    approvals: list[ApprovalRecord] = Field(default_factory=list)
+    endorsements: list[EndorsementRecord] = Field(default_factory=list)
+    dual_signed_manifest: dict[str, Any] | None = None
+    ledger_tx_id: str | None = None
+    committed_at: str | None = None
+    created_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 class RevocationReason(str, Enum):
@@ -87,8 +88,8 @@ class RevocationRecord(BaseModel):
     details: str
     authorization_reference: str
     revocation_digest_sha384: str
-    ledger_tx_id: Optional[str] = None
-    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    ledger_tx_id: str | None = None
+    timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 class AuditBatchRecord(BaseModel):
@@ -99,8 +100,8 @@ class AuditBatchRecord(BaseModel):
     leaf_count: int
     random_salt_hex: str
     domain_separator: str = "FCS_AUDIT_MERKLE_V1"
-    ledger_tx_id: Optional[str] = None
-    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    ledger_tx_id: str | None = None
+    timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 class OutboxStatus(str, Enum):
@@ -120,7 +121,7 @@ class OutboxEvent(BaseModel):
     status: OutboxStatus = OutboxStatus.PENDING
     retry_count: int = 0
     max_retries: int = 5
-    ledger_tx_id: Optional[str] = None
-    error_message: Optional[str] = None
-    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    ledger_tx_id: str | None = None
+    error_message: str | None = None
+    created_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())

@@ -10,9 +10,8 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import List, Optional
 
 from ..contracts.models import OutboxEvent, OutboxStatus
 from .ledger_mock import MockFabricLedger
@@ -21,7 +20,7 @@ from .ledger_mock import MockFabricLedger
 class AuditOutboxRelay:
     """Manages transactional outbox storage and background relay to Fabric ledger."""
 
-    def __init__(self, db_path: str = "data/governance_outbox.db", ledger: Optional[MockFabricLedger] = None):
+    def __init__(self, db_path: str = "data/governance_outbox.db", ledger: MockFabricLedger | None = None):
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.ledger = ledger or MockFabricLedger()
@@ -59,7 +58,7 @@ class AuditOutboxRelay:
     ) -> OutboxEvent:
         """Atomically persist a new domain event into the outbox."""
         event_id = f"evt-{uuid.uuid4().hex[:16]}"
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         payload_json = json.dumps(payload)
 
         with self._get_connection() as conn:
@@ -87,7 +86,7 @@ class AuditOutboxRelay:
             status=OutboxStatus.PENDING,
         )
 
-    def get_pending_events(self) -> List[OutboxEvent]:
+    def get_pending_events(self) -> list[OutboxEvent]:
         """Fetch all uncommitted outbox events."""
         with self._get_connection() as conn:
             cursor = conn.cursor()
@@ -116,7 +115,7 @@ class AuditOutboxRelay:
 
     def mark_committed(self, event_id: str, tx_id: str) -> None:
         """Update outbox event status to COMMITTED with verified ledger transaction ID."""
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         with self._get_connection() as conn:
             conn.execute("""
                 UPDATE outbox_events
@@ -127,7 +126,7 @@ class AuditOutboxRelay:
 
     def mark_failed(self, event_id: str, error_msg: str) -> None:
         """Increment retry count or mark RECONCILIATION_REQUIRED / FAILED."""
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT retry_count, max_retries FROM outbox_events WHERE event_id = ?", (event_id,))

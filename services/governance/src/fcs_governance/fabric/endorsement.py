@@ -6,7 +6,6 @@ FCS Architecture v1.2 | Phase 7 Consortium Governance.
 
 from __future__ import annotations
 
-from typing import List, Set
 from ..contracts.models import EndorsementRecord, GovernanceOrg
 from .topology import CONSORTIUM_ORGANIZATIONS
 
@@ -25,7 +24,7 @@ class EndorsementPolicyEvaluator:
     REQUIRED_ENDORSEMENT_THRESHOLD = 3
 
     @classmethod
-    def evaluate(cls, endorsements: List[EndorsementRecord]) -> bool:
+    def evaluate(cls, endorsements: list[EndorsementRecord]) -> bool:
         """
         Evaluate endorsement collection.
         Raises EndorsementPolicyError if requirements are not met.
@@ -35,7 +34,7 @@ class EndorsementPolicyEvaluator:
             raise EndorsementPolicyError("No endorsements provided")
 
         valid_msps = {org_topo.msp_id: org_topo.org for org_topo in CONSORTIUM_ORGANIZATIONS.values()}
-        endorsing_orgs: Set[GovernanceOrg] = set()
+        endorsing_orgs: set[GovernanceOrg] = set()
 
         for rec in endorsements:
             # 1. Verify MSP identity is an authorized consortium member

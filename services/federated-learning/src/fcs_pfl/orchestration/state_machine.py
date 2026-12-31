@@ -8,7 +8,6 @@ from __future__ import annotations
 import logging
 import time
 from enum import Enum
-from typing import Dict, List, Optional, Set
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +32,7 @@ class RoundState(str, Enum):
 
 
 # Legal state transitions
-ALLOWED_TRANSITIONS: Dict[RoundState, Set[RoundState]] = {
+ALLOWED_TRANSITIONS: dict[RoundState, set[RoundState]] = {
     RoundState.CREATED: {RoundState.VALIDATING, RoundState.ABORTED, RoundState.FAILED},
     RoundState.VALIDATING: {RoundState.ADMITTING, RoundState.ABORTED, RoundState.FAILED},
     RoundState.ADMITTING: {RoundState.SETUP, RoundState.LOCAL_TRAINING, RoundState.ABORTED, RoundState.FAILED},
@@ -60,10 +59,10 @@ class RoundStateMachine:
     def __init__(self, round_id: str) -> None:
         self.round_id = round_id
         self.current_state = RoundState.CREATED
-        self.history: List[Dict[str, Any]] = [
+        self.history: list[dict[str, Any]] = [
             {"state": self.current_state.value, "timestamp": time.time(), "reason": "Round initialized"}
         ]
-        self.error_reason: Optional[str] = None
+        self.error_reason: str | None = None
 
     def transition_to(self, new_state: RoundState, reason: str = "") -> bool:
         """Attempt transition to new_state. Returns True if valid, False if illegal."""

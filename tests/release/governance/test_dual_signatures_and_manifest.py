@@ -2,8 +2,8 @@
 
 import json
 from pathlib import Path
-import pytest
 
+import pytest
 from fcs_governance.contracts.manifest import CanonicalManifestBody
 from fcs_governance.crypto.dual_signer import DualSignatureVerificationError, DualSigner
 

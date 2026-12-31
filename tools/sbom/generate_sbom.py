@@ -5,13 +5,13 @@ Generates standard CycloneDX 1.5 and SPDX 2.3 machine-readable SBOMs
 covering Python backend, React frontend, and Go chaincode dependencies.
 """
 
-from datetime import UTC, datetime
 import importlib.metadata
 import json
-from pathlib import Path
 import sys
-from typing import Any
 import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = ROOT_DIR / "artifacts" / "release" / "sbom"

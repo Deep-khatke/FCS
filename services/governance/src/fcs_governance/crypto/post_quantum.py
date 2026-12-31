@@ -7,7 +7,7 @@ FCS Architecture v1.2 | Zero-Cost Invariant: ₹0 / $0
 from __future__ import annotations
 
 import hashlib
-from typing import Tuple
+
 from dilithium_py.dilithium import Dilithium3
 
 
@@ -18,7 +18,7 @@ class PostQuantumSigner:
     """
 
     @staticmethod
-    def generate_keypair() -> Tuple[bytes, bytes]:
+    def generate_keypair() -> tuple[bytes, bytes]:
         """
         Generate an ML-DSA-65 keypair.
         Returns:

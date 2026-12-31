@@ -10,7 +10,8 @@ FCS Architecture v1.2 | Phase 7 Consortium Governance.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
+
 from ..contracts.models import ReleaseRecord
 from ..contracts.state import ReleaseState
 
@@ -23,7 +24,7 @@ class FCSHMDGovernanceAdapter:
 
     def __init__(self, tenant_id: str):
         self.tenant_id = tenant_id
-        self.active_general_model_release: Optional[ReleaseRecord] = None
+        self.active_general_model_release: ReleaseRecord | None = None
         self.active_model_name: str = "lightgbm_deployable_subset" # baseline verified detector
 
     def load_governed_release(self, release: ReleaseRecord) -> None:
@@ -41,7 +42,7 @@ class FCSHMDGovernanceAdapter:
         self.active_general_model_release = release
         self.active_model_name = f"governed_{release.release_id}"
 
-    def get_active_model_status(self) -> Dict[str, Any]:
+    def get_active_model_status(self) -> dict[str, Any]:
         """Return active general detector metadata and safety parameters."""
         return {
             "tenant_id": self.tenant_id,

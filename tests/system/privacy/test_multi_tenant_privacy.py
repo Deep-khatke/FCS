@@ -1,8 +1,8 @@
 """Multi-Tenant Privacy and Differential Privacy Verification Suite for Phase 8."""
 
+
 import pytest
-import sqlite3
-from pathlib import Path
+
 from fcs_pfl.privacy.accountant import PrivacyAccountant
 
 

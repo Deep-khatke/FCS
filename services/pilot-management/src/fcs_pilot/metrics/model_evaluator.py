@@ -1,9 +1,9 @@
 """Evaluation of FCS-HMD multi-model detection under realistic rural network conditions."""
 
 import logging
-from typing import Any
+
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 logger = logging.getLogger("fcs_pilot.model_evaluator")
 
@@ -60,8 +60,8 @@ class RealisticModelEvaluator:
         abstained = 0
         latencies = []
 
-        per_attack_hits: dict[str, int] = {k: 0 for k in cls.KNOWN_ATTACKS}
-        per_attack_totals: dict[str, int] = {k: 0 for k in cls.KNOWN_ATTACKS}
+        per_attack_hits: dict[str, int] = dict.fromkeys(cls.KNOWN_ATTACKS, 0)
+        per_attack_totals: dict[str, int] = dict.fromkeys(cls.KNOWN_ATTACKS, 0)
 
         for i in range(n_samples):
             # 60% benign, 40% malicious

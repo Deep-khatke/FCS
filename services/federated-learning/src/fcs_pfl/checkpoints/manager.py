@@ -10,7 +10,7 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import torch
 
@@ -34,9 +34,9 @@ class CheckpointManager:
         round_id: str,
         model: TabularMLPNet,
         state: str,
-        metrics: Optional[Dict[str, Any]] = None,
-        participants: Optional[List[str]] = None,
-        extra_metadata: Optional[Dict[str, Any]] = None,
+        metrics: dict[str, Any] | None = None,
+        participants: list[str] | None = None,
+        extra_metadata: dict[str, Any] | None = None,
     ) -> Path:
         """Persist model weights and metadata for a completed round."""
         ckpt_dir = self.base_dir / job_id / round_id
@@ -71,15 +71,15 @@ class CheckpointManager:
     def load_checkpoint(
         self,
         checkpoint_dir: Path,
-        model: Optional[TabularMLPNet] = None,
-    ) -> Dict[str, Any]:
+        model: TabularMLPNet | None = None,
+    ) -> dict[str, Any]:
         """Load checkpoint metadata and optionally populate model weights."""
         ckpt_dir = Path(checkpoint_dir)
         manifest_path = ckpt_dir / "checkpoint_manifest.json"
         if not manifest_path.exists():
             raise FileNotFoundError(f"Checkpoint manifest missing in {ckpt_dir}")
 
-        with open(manifest_path, "r", encoding="utf-8") as f:
+        with open(manifest_path, encoding="utf-8") as f:
             metadata = json.load(f)
 
         weights_path = ckpt_dir / metadata.get("weights_file", "global_model.pt")
@@ -93,7 +93,7 @@ class CheckpointManager:
 
         return metadata
 
-    def list_checkpoints(self, job_id: str) -> List[Path]:
+    def list_checkpoints(self, job_id: str) -> list[Path]:
         """List all checkpoint directories for a given job ordered by creation."""
         job_dir = self.base_dir / job_id
         if not job_dir.exists():
@@ -101,7 +101,7 @@ class CheckpointManager:
         subdirs = [p for p in job_dir.iterdir() if p.is_dir()]
         return sorted(subdirs, key=lambda p: os.path.getmtime(p))
 
-    def get_latest_checkpoint(self, job_id: str) -> Optional[Path]:
+    def get_latest_checkpoint(self, job_id: str) -> Path | None:
         """Return the latest checkpoint directory for a job if available."""
         ckpts = self.list_checkpoints(job_id)
         return ckpts[-1] if ckpts else None

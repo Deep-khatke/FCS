@@ -2,9 +2,8 @@
 
 import importlib.util
 from pathlib import Path
-from fastapi.testclient import TestClient
-import pytest
 
+from fastapi.testclient import TestClient
 from fcs_api.app import app
 
 # Load zero cost scanner dynamically from tools/zero-cost-audit/scanner.py

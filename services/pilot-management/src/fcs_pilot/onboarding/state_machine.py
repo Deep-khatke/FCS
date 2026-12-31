@@ -2,7 +2,6 @@
 
 import logging
 from datetime import UTC, datetime
-from typing import Any
 
 from .models import (
     EnvironmentMode,
@@ -137,13 +136,13 @@ class OnboardingStateMachine:
             if profile.environment_mode == EnvironmentMode.MODE_B_REAL_SHADOW:
                 if not profile.authorization or not profile.authorization.written_agreement_ref:
                     raise OnboardingError(
-                        f"Cannot transition Mode B pilot to TECHNICAL_REVIEW: Missing signed written agreement."
+                        "Cannot transition Mode B pilot to TECHNICAL_REVIEW: Missing signed written agreement."
                     )
 
         if target_state == OnboardingStatus.SECURITY_REVIEW:
             if not technical_check_passed:
                 raise OnboardingError(
-                    f"Cannot transition to SECURITY_REVIEW: Exporter technical compatibility check failed."
+                    "Cannot transition to SECURITY_REVIEW: Exporter technical compatibility check failed."
                 )
 
         if target_state == OnboardingStatus.SHADOW_ACTIVE:

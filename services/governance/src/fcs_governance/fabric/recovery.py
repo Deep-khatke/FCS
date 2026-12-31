@@ -7,7 +7,6 @@ FCS Architecture v1.2 | Phase 7 Consortium Governance.
 from __future__ import annotations
 
 from enum import Enum
-from typing import Dict, Optional
 
 from .ledger_mock import MockFabricLedger
 from .outbox import AuditOutboxRelay
@@ -41,7 +40,7 @@ class LedgerOutageManager:
         self._is_outage_simulated = False
         self.ledger.is_connected = True
 
-    def get_governance_health(self) -> Dict[str, str]:
+    def get_governance_health(self) -> dict[str, str]:
         """
         Evaluate overall governance subsystem health.
         If ledger is offline, status is DEGRADED.

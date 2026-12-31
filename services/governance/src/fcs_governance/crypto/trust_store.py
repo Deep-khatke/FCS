@@ -6,9 +6,9 @@ FCS Architecture v1.2 | Zero-Cost Invariant: ₹0 / $0
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Dict, List, Optional
+
 from pydantic import BaseModel, Field
 
 from ..contracts.manifest import SignatureAlgorithm
@@ -29,17 +29,17 @@ class TrustedKeyEntry(BaseModel):
     public_key_hex: str
     owner_org: str
     status: KeyStatus = KeyStatus.ACTIVE
-    valid_from: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    valid_from: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     valid_until: str
-    revocation_reason: Optional[str] = None
-    revoked_at: Optional[str] = None
+    revocation_reason: str | None = None
+    revoked_at: str | None = None
 
 
 class TrustStore:
     """Manages trusted public key anchors, verification, and rotation."""
 
     def __init__(self):
-        self._keys: Dict[str, TrustedKeyEntry] = {}
+        self._keys: dict[str, TrustedKeyEntry] = {}
 
     def register_key(
         self,
@@ -61,7 +61,7 @@ class TrustStore:
         self._keys[key_id] = entry
         return entry
 
-    def get_key(self, key_id: str) -> Optional[TrustedKeyEntry]:
+    def get_key(self, key_id: str) -> TrustedKeyEntry | None:
         """Retrieve key metadata by key_id."""
         return self._keys.get(key_id)
 
@@ -78,7 +78,7 @@ class TrustStore:
         if entry.status != KeyStatus.ACTIVE:
             return False
 
-        now_iso = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(UTC).isoformat()
         if now_iso > entry.valid_until:
             entry.status = KeyStatus.EXPIRED
             return False
@@ -92,7 +92,7 @@ class TrustStore:
             raise KeyError(f"Key ID {key_id} not found in trust store")
         entry.status = KeyStatus.REVOKED
         entry.revocation_reason = reason
-        entry.revoked_at = datetime.now(timezone.utc).isoformat()
+        entry.revoked_at = datetime.now(UTC).isoformat()
 
     def rotate_key(
         self,
@@ -115,6 +115,6 @@ class TrustStore:
             valid_until=valid_until,
         )
 
-    def list_keys(self) -> List[TrustedKeyEntry]:
+    def list_keys(self) -> list[TrustedKeyEntry]:
         """List all registered keys."""
         return list(self._keys.values())

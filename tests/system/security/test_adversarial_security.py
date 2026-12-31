@@ -4,13 +4,15 @@ Verifies boundary isolation, malformed telemetry rejection, IDOR prevention,
 role escalation controls, ML artifact tamper detection, and AUTO response prevention.
 """
 
-import pytest
 import uuid
-from packages.contracts.flow_event import FlowEvent
-from services.telemetry_collector.protocol import IPFIXParser, ProtocolError
-from fcs_api.database import seed_demo_data, get_db
+from datetime import UTC
+
+import pytest
+from fcs_api.database import get_db, seed_demo_data
 from fcs_api.response.policy import ResponsePolicyEngine, ResponsePolicyError
 from fcs_governance.crypto.dual_signer import DualSigner
+
+from services.telemetry_collector.protocol import IPFIXParser, ProtocolError
 
 
 @pytest.fixture(autouse=True)
@@ -30,7 +32,7 @@ def test_cross_tenant_idor_incident_access():
     """Verify Tenant Bravo responder cannot approve or modify Tenant Alpha incident."""
     with get_db() as conn:
         alpha_inc = conn.execute("SELECT incident_id FROM incidents WHERE tenant_id = 'rural-isp-alpha' LIMIT 1").fetchone()
-    
+
     if not alpha_inc:
         pytest.skip("No alpha incident found to test")
 
@@ -107,12 +109,13 @@ def test_automatic_response_mode_prohibition():
 
 def test_tampered_model_manifest_dual_signature():
     """Verify dual signature verification rejects tampered payload bytes."""
+    from datetime import datetime, timedelta
+
     from fcs_governance.contracts.manifest import CanonicalManifestBody
     from fcs_governance.crypto.dual_signer import DualSignatureVerificationError
-    from datetime import datetime, timezone, timedelta
 
     signer, pks = DualSigner.create_ephemeral_dev_signer()
-    now_dt = datetime.now(timezone.utc)
+    now_dt = datetime.now(UTC)
     body = CanonicalManifestBody(
         release_id=str(uuid.uuid4()),
         manifest_sequence=1,

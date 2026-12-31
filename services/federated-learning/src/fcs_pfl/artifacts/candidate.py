@@ -9,9 +9,9 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 import torch
 
@@ -37,8 +37,8 @@ class CandidateModelRegistry:
         model: TabularMLPNet,
         round_id: str,
         job_id: str,
-        evaluation_metrics: Dict[str, Any],
-        privacy_receipts: Optional[list] = None,
+        evaluation_metrics: dict[str, Any],
+        privacy_receipts: list | None = None,
         is_dp_enabled: bool = False,
         is_secagg_enabled: bool = False,
         status: CandidateStatus = CandidateStatus.REGISTERED,
@@ -83,7 +83,7 @@ class CandidateModelRegistry:
             "hash": weights_hash,
             "round_id": round_id,
             "job_id": job_id,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "status": status.value,
         }
         with open(candidate_dir / "model_manifest.json", "w", encoding="utf-8") as f:
@@ -117,7 +117,7 @@ class CandidateModelRegistry:
         )
         return candidate_dir
 
-    def validate_candidate_integrity(self, candidate_id: str) -> Tuple[bool, Optional[str]]:
+    def validate_candidate_integrity(self, candidate_id: str) -> tuple[bool, str | None]:
         """Validate candidate file existence, schema, and cryptographic SHA-256 hash."""
         candidate_dir = self.base_dir / candidate_id
         if not candidate_dir.exists():
@@ -131,7 +131,7 @@ class CandidateModelRegistry:
         if not manifest_path.exists():
             return False, "candidate_manifest.json missing"
 
-        with open(manifest_path, "r", encoding="utf-8") as f:
+        with open(manifest_path, encoding="utf-8") as f:
             manifest_data = json.load(f)
 
         expected_hash = manifest_data.get("model_digest")
@@ -146,7 +146,7 @@ class CandidateModelRegistry:
         candidate_id: str,
         bundle_path: Path = Path("artifacts/candidate-models/default_bundle.json"),
         authorized_by: str = "security_admin",
-    ) -> Tuple[bool, Optional[str]]:
+    ) -> tuple[bool, str | None]:
         """Promote a validated federated candidate to be the active general detector in DetectionBundle.
 
         CRITICAL SAFETY CONSTRAINTS:
@@ -161,7 +161,7 @@ class CandidateModelRegistry:
         if not bundle_path.exists():
             return False, f"Detection bundle file not found: {bundle_path}"
 
-        with open(bundle_path, "r", encoding="utf-8") as f:
+        with open(bundle_path, encoding="utf-8") as f:
             bundle_data = json.load(f)
 
         # Update ONLY the general detector
@@ -170,7 +170,7 @@ class CandidateModelRegistry:
         bundle_data["model_hashes"][candidate_id] = _compute_file_sha256(candidate_dir / "model.pt")
         bundle_data["authorized_by"] = authorized_by
         bundle_data["status"] = "ACTIVE"
-        bundle_data["activated_at"] = datetime.now(timezone.utc).isoformat()
+        bundle_data["activated_at"] = datetime.now(UTC).isoformat()
 
         # Recompute bundle digest
         serialized = json.dumps({k: v for k, v in bundle_data.items() if k != "bundle_digest"}, sort_keys=True)

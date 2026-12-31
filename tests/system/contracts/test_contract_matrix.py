@@ -1,9 +1,10 @@
 """Test suite for Phase 8 Cross-Component Integration Contract Matrix (INT-01 to INT-20)."""
 
 import pytest
+
 from tools.verification.compatibility_checks.contract_matrix import (
-    SystemContractMatrix,
     InterfaceStatus,
+    SystemContractMatrix,
 )
 
 

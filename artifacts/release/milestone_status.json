@@ -430,7 +430,7 @@
           "status": "PASS",
           "development_result": "PASS",
           "production_limitation": "Verified 5-of-7 quorum and abort on dropout; no plaintext downgrade permitted.",
-          "evidence": "tests/federation-security/test_secagg_abort.py, Fault F17"
+          "evidence": "tests/federation/test_secagg_abort.py, Fault F17"
         },
         "G05": {
           "name": "Differential Privacy Accounting",
@@ -507,7 +507,7 @@
           "status": "PASS",
           "development_result": "PASS",
           "production_limitation": "Router, specialist timeouts, evidence fusion, and fallback to rules-only verified.",
-          "evidence": "Faults F06-F09, tests/hmd-integration/test_hierarchical_inference_flow.py"
+          "evidence": "Faults F06-F09, tests/hmd/test_hierarchical_inference_flow.py"
         }
       }
     },

@@ -10,9 +10,9 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from ..contracts.models import (
     AuditBatchRecord,
@@ -46,7 +46,7 @@ class MockFabricLedger:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.bft_config = SmartBFTClusterConfig()
         # Orderer health map (4 orderers in cluster)
-        self.orderer_health: Dict[str, bool] = {
+        self.orderer_health: dict[str, bool] = {
             "orderer1.fcs.net": True,
             "orderer2.fcs.net": True,
             "orderer3.fcs.net": True,
@@ -157,7 +157,7 @@ class MockFabricLedger:
     def register_release(
         self,
         release: ReleaseRecord,
-        endorsements: List[EndorsementRecord],
+        endorsements: list[EndorsementRecord],
     ) -> str:
         """
         Submit RegisterRelease transaction.
@@ -173,7 +173,7 @@ class MockFabricLedger:
         self.verify_smartbft_quorum()
 
         tx_id = f"tx-reg-{uuid.uuid4().hex[:16]}"
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
 
         with self._get_connection() as conn:
             # Check for existing release
@@ -221,7 +221,7 @@ class MockFabricLedger:
     def record_revocation(
         self,
         revocation: RevocationRecord,
-        endorsements: List[EndorsementRecord],
+        endorsements: list[EndorsementRecord],
     ) -> str:
         """Record model revocation on ledger with endorsement and quorum verification."""
         if not self.is_connected:
@@ -231,7 +231,7 @@ class MockFabricLedger:
         self.verify_smartbft_quorum()
 
         tx_id = f"tx-rev-{uuid.uuid4().hex[:16]}"
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
 
         with self._get_connection() as conn:
             cursor = conn.cursor()
@@ -279,7 +279,7 @@ class MockFabricLedger:
     def record_audit_batch(
         self,
         batch: AuditBatchRecord,
-        endorsements: List[EndorsementRecord],
+        endorsements: list[EndorsementRecord],
     ) -> str:
         """Record privacy-preserving Merkle root commitment for audit batch."""
         if not self.is_connected:
@@ -289,7 +289,7 @@ class MockFabricLedger:
         self.verify_smartbft_quorum()
 
         tx_id = f"tx-batch-{uuid.uuid4().hex[:16]}"
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
 
         with self._get_connection() as conn:
             cursor = conn.cursor()
@@ -317,7 +317,7 @@ class MockFabricLedger:
 
         return tx_id
 
-    def query_release(self, release_id: str) -> Optional[Dict[str, Any]]:
+    def query_release(self, release_id: str) -> dict[str, Any] | None:
         """Query a release record from the ledger."""
         with self._get_connection() as conn:
             cursor = conn.cursor()
@@ -327,7 +327,7 @@ class MockFabricLedger:
                 return None
             return dict(row)
 
-    def query_revocation(self, revocation_id: str) -> Optional[Dict[str, Any]]:
+    def query_revocation(self, revocation_id: str) -> dict[str, Any] | None:
         """Query a revocation record from the ledger."""
         with self._get_connection() as conn:
             cursor = conn.cursor()
@@ -337,7 +337,7 @@ class MockFabricLedger:
                 return None
             return dict(row)
 
-    def query_audit_batch(self, batch_id: str) -> Optional[Dict[str, Any]]:
+    def query_audit_batch(self, batch_id: str) -> dict[str, Any] | None:
         """Query an audit batch commitment from the ledger."""
         with self._get_connection() as conn:
             cursor = conn.cursor()
@@ -347,7 +347,7 @@ class MockFabricLedger:
                 return None
             return dict(row)
 
-    def list_releases(self) -> List[Dict[str, Any]]:
+    def list_releases(self) -> list[dict[str, Any]]:
         """List all committed release records."""
         with self._get_connection() as conn:
             cursor = conn.cursor()
