@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
 
       - name: "Setup OpenTofu"
-        uses: opentofu/setup-opentofu@592200bd4b9bbf477b8264b7826b7cf3884f14de # v1.0.5
+        uses: opentofu/setup-opentofu@v1
         with:
           tofu_version: "1.8.8"
 

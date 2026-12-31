@@ -22,7 +22,7 @@ resource "aws_kms_alias" "tenant_key_alias" {
 variable "tenant_ids" {
   description = "List of simulated tenant IDs to establish cryptographic KMS boundaries for"
   type        = list(string)
-  default = [
+  default     = [
     "tenant-isp-alpha",
     "tenant-isp-beta",
     "tenant-isp-gamma",
