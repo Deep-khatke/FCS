@@ -4,11 +4,11 @@ resource "aws_iam_role" "collector_role" {
   description = "Execution role for FCS Telemetry Collector instance with bounded permissions"
 
   assume_role_policy = jsonencode({
-    Version = "2012-10-17"
+    Version   = "2012-10-17"
     Statement = [
       {
-        Action = "sts:AssumeRole"
-        Effect = "Allow"
+        Action    = "sts:AssumeRole"
+        Effect    = "Allow"
         Principal = {
           Service = "ec2.amazonaws.com"
         }
@@ -29,11 +29,11 @@ resource "aws_iam_policy" "collector_kinesis_policy" {
   description = "Allows publishing normalized telemetry events to designated Kinesis stream only"
 
   policy = jsonencode({
-    Version = "2012-10-17"
+    Version   = "2012-10-17"
     Statement = [
       {
-        Effect = "Allow"
-        Action = [
+        Effect    = "Allow"
+        Action    = [
           "kinesis:PutRecord",
           "kinesis:PutRecords",
           "kinesis:DescribeStream"
@@ -41,11 +41,11 @@ resource "aws_iam_policy" "collector_kinesis_policy" {
         Resource = var.kinesis_stream_arn
       },
       {
-        Effect = "Allow"
-        Action = [
+        Effect    = "Allow"
+        Action    = [
           "cloudwatch:PutMetricData"
         ]
-        Resource = "*"
+        Resource  = "*"
         Condition = {
           StringEquals = {
             "cloudwatch:namespace" = "FederatedCyberShield/Telemetry"
@@ -67,11 +67,11 @@ resource "aws_iam_role" "auditor_role" {
   description = "Read-only role for security and compliance audits; strictly no access to telemetry payloads"
 
   assume_role_policy = jsonencode({
-    Version = "2012-10-17"
+    Version   = "2012-10-17"
     Statement = [
       {
-        Action = "sts:AssumeRole"
-        Effect = "Allow"
+        Action    = "sts:AssumeRole"
+        Effect    = "Allow"
         Principal = {
           AWS = "arn:aws:iam::123456789012:root" # Place-holder account
         }
@@ -90,11 +90,11 @@ resource "aws_iam_policy" "auditor_policy" {
   description = "Allows inspection of metrics, alarms, and audit logs without payload access"
 
   policy = jsonencode({
-    Version = "2012-10-17"
+    Version   = "2012-10-17"
     Statement = [
       {
-        Effect = "Allow"
-        Action = [
+        Effect    = "Allow"
+        Action    = [
           "cloudwatch:GetMetricData",
           "cloudwatch:ListMetrics",
           "cloudwatch:DescribeAlarms",
@@ -103,7 +103,7 @@ resource "aws_iam_policy" "auditor_policy" {
           "logs:GetLogEvents",
           "logs:FilterLogEvents"
         ]
-        Resource = "*"
+        Resource  = "*"
       }
     ]
   })
