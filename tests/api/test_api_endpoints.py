@@ -164,6 +164,7 @@ def test_federation_rounds_filter_by_job_id(monkeypatch, tmp_path):
 
 
 def test_federation_health_reflects_component_state(monkeypatch):
+    monkeypatch.setattr(federation_routes.Path, "exists", lambda _self: True)
     healthy = client.get("/v1/federation/health")
     assert healthy.status_code == 200
     assert healthy.json()["status"] == "HEALTHY"
